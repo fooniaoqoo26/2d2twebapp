@@ -1,0 +1,32 @@
+import {useEffect, useState} from "react";
+
+export default function ObstacleItem(props) {
+
+    useEffect(() => {
+
+
+        return () => {
+
+        };
+    }, []);
+
+    const getObstacleCircle = (character, index) => {
+        if (props.question.isSelected){
+            if (props.question.isRight){
+                return <div key={index} className={"obstacle-circle"}>{character}</div>
+            } else {
+                return <div key={index} className={"obstacle-circle obstacle-circle-wrong"}/>
+            }
+        } else {
+            if (props.question.isSelecting){
+                return <div key={index} className={"obstacle-circle is-selecting"}></div>
+            } else {
+                return <div key={index} className={"obstacle-circle"}/>
+            }
+        }
+    }
+
+    return <div className="obstacle-circle-row">
+        {props.question?.answer?.split("").map((i, index) => getObstacleCircle(i, index))}
+    </div>
+}

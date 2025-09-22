@@ -1,0 +1,293 @@
+const express = require("express");
+const { createServer } = require("http");
+const { Server } = require("socket.io");
+const cors = require("cors");
+const multer = require("multer");
+const xlsx = require("xlsx");
+
+const app = express();
+
+const upload = multer({ storage: multer.memoryStorage() });
+
+app.use(cors());
+app.post("/upload", upload.single("file"), (req, res) => {
+    if (!req.file) return res.status(400).json({ error: "No file uploaded!" });
+
+    try {
+        const workbook = xlsx.read(req.file.buffer, { type: "buffer" });
+        const individualStartSheet = workbook.SheetNames[0];
+        const commonStartSheet = workbook.SheetNames[1];
+        const obstacleSheet = workbook.SheetNames[2];
+        const accelerationSheet = workbook.SheetNames[3];
+        const finishSheet = workbook.SheetNames[4];
+        const extraSheet = workbook.SheetNames[5];
+        const individualStartQuestions = xlsx.utils.sheet_to_json(workbook.Sheets[individualStartSheet]);
+        const commonStartQuestions = xlsx.utils.sheet_to_json(workbook.Sheets[commonStartSheet]);
+        const obstacleQuestions = xlsx.utils.sheet_to_json(workbook.Sheets[obstacleSheet]);
+        obstacleQuestions.forEach((i) => {
+            i.isSelecting = false;
+            i.isSelected = false;
+            i.isRight = false;
+        });
+        const accelerationQuestions = xlsx.utils.sheet_to_json(workbook.Sheets[accelerationSheet]);
+        const finishQuestions = xlsx.utils.sheet_to_json(workbook.Sheets[finishSheet]);
+        const extraQuestions = xlsx.utils.sheet_to_json(workbook.Sheets[extraSheet]);
+        res.json({
+            individualStartQuestions: individualStartQuestions,
+            commonStartQuestions: commonStartQuestions,
+            obstacleQuestions: obstacleQuestions,
+            accelerationQuestions: accelerationQuestions,
+            finishQuestions: finishQuestions,
+            extraQuestions: extraQuestions,
+        });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ error: "Error processing file!" });
+    }
+});
+
+const server = createServer(app);
+
+const io = new Server(server, {
+    cors: { origin: "*", methods: ["GET", "POST"] },
+    transports: ["websocket"],
+});
+
+const users = new Map();
+
+// Middleware check password trước khi connect
+io.use((socket, next) => {
+    const { username, password } = socket.handshake.auth;
+
+    if (username !== "host" || (username === "host" && password === "1118")) {
+        return next();
+    }
+
+    return next(new Error("Invalid credentials"));
+});
+
+let isAllowAnswer = false;
+let startAnswerTime = 0;
+let answerIndex = 1;
+
+io.on("connection", (socket) => {
+    console.log(`User connected: ${socket.id}`);
+
+    socket.on("join", (username) => {
+        if (username !== "host"){
+            users.set(socket.id, {
+                id: socket.id,
+                username: username,
+                score: 0,
+                isSelected: false,
+                answer: "",
+                answerTime: 0,
+                answerIndex: 0,
+                isAnswering: false,
+                isRight: false,
+            });
+        }
+        io.emit("update_users", Array.from(users.values()));
+    });
+
+    socket.on("get_users", () => {
+        console.log(`User connected: ${socket.id}`);
+        console.log(Array.from(users.values()));
+        io.emit("update_users", Array.from(users.values()));
+    })
+
+    socket.on("disconnect", () => {
+        users.delete(socket.id);
+        io.emit("update_users", Array.from(users.values()));
+        console.log(`User disconnected: ${socket.id}`);
+    });
+
+    socket.on("start_count", (data) => {
+        isAllowAnswer = true;
+        startAnswerTime = process.hrtime.bigint();
+        let x = data;
+
+        io.emit("count", x);
+
+        const interval = setInterval(() => {
+            x--;
+            io.emit("count", x);
+            if (x <= 0) {
+                clearInterval(interval);
+                isAllowAnswer = false;
+            }
+        }, 1000);
+    });
+
+    socket.on("round", (data) => {
+        io.emit("round", data);
+    });
+
+    socket.on("start::individual::start", () => {
+        io.emit("start::individual::start");
+    });
+
+    socket.on("start::individual::turn", (currentId) => {
+        for (const [id, user] of users) {
+            user.isAnswering = id === currentId;
+        }
+        io.emit("update_users", Array.from(users.values()));
+        io.emit("start::individual::turn");
+    })
+
+    socket.on("start::individual::true", () => {
+        for (const [id, user] of users) {
+            if (user.isAnswering){
+                user.score = user.score + 10;
+            }
+        }
+        io.emit("update_users", Array.from(users.values()));
+        io.emit("start::individual::true");
+    });
+
+    socket.on("start::individual::false", () => {
+        io.emit("start::individual::false");
+    });
+
+    socket.on("start::individual::finish", () => {
+        io.emit("start::individual::finish");
+    });
+
+    socket.on("start::question", (question) => {
+        isAllowAnswer = true;
+        io.emit("start::question", question);
+    });
+
+    socket.on("start::common::start", () => {
+        isAllowAnswer = false;
+        io.emit("start::common::start");
+    });
+
+    socket.on("start::common::answer", (currentId) => {
+        if (isAllowAnswer){
+            for (const [id, user] of users) {
+                user.isAnswering = id === currentId;
+                isAllowAnswer = false;
+            }
+            io.emit("update_users", Array.from(users.values()));
+            io.emit("start::common::answer");
+        }
+    });
+
+    socket.on("start::common::true", () => {
+        for (const [id, user] of users) {
+            if (user.isAnswering){
+                user.score = user.score + 10;
+            }
+            user.isAnswering = false;
+        }
+        io.emit("update_users", Array.from(users.values()));
+        io.emit("start::common::true");
+    });
+
+    socket.on("start::common::false", () => {
+        for (const [id, user] of users) {
+            if (user.isAnswering && user.score >= 5){
+                user.score = user.score - 5;
+            }
+            user.isAnswering = false;
+        }
+        io.emit("update_users", Array.from(users.values()));
+        io.emit("start::common::false");
+    });
+
+    socket.on("start::common::reset", () => {
+        for (const [id, user] of users) {
+            user.isAnswering = false;
+        }
+        isAllowAnswer = true;
+        io.emit("update_users", Array.from(users.values()));
+    })
+
+    socket.on("start::common::finish", () => {
+        io.emit("start::common::finish");
+    });
+
+    socket.on("obstacle::start", (obstacle_question) => {
+        io.emit("obstacle::start", obstacle_question);
+    });
+
+    socket.on("obstacle::question", (questions) => {
+        io.emit("obstacle::question", questions);
+    });
+
+    socket.on("obstacle::answer_time", () => {
+        io.emit("obstacle::answer_time");
+    });
+
+    socket.on("obstacle::answer", (answer) => {
+        if (isAllowAnswer){
+            users.get(socket.id).answerTime = Number(process.hrtime.bigint() - startAnswerTime) / 1e9;
+            users.get(socket.id).answer = answer;
+            io.emit("update_users", Array.from(users.values()));
+        }
+    });
+
+    socket.on("obstacle::show_answers", () => {
+        for (const [id, user] of users) {
+            user.isRight = true;
+        }
+        io.emit("update_users", Array.from(users.values()));
+        io.emit("obstacle::show_answers");
+    });
+
+    socket.on("obstacle::check_answer", (checked_users) => {
+        console.log(checked_users);
+        let rightUsers = 0;
+        checked_users.forEach((user) => {
+            if (user.isRight){
+                users.get(user.id).score = users.get(user.id).score + 10;
+                rightUsers++;
+            }
+            users.get(user.id).isRight = user.isRight;
+        });
+        io.emit("update_users", Array.from(users.values()));
+        if (rightUsers === 0){
+            io.emit("obstacle::wrong_answer");
+        } else {
+            io.emit("obstacle::right_answer");
+        }
+    });
+
+    socket.on("obstacle::hide_answers", () => {
+        io.emit("obstacle::hide_answers");
+    });
+
+    socket.on("obstacle::show_image", (data) => {
+        io.emit("obstacle::show_image", data);
+    });
+
+    socket.on("obstacle::update_obstacle", (data) => {
+        io.emit("obstacle::update_obstacle", data);
+    });
+
+    socket.on("obstacle::answer_obstacle", () => {
+        if (!users.get(socket.id).isAnswering){
+            users.get(socket.id).isAnswering = true;
+            users.get(socket.id).answerIndex = answerIndex++;
+            io.emit("update_users", Array.from(users.values()));
+            io.emit("obstacle::answer_obstacle");
+        }
+    });
+
+    socket.on("obstacle::check_answer_obstacle", (checked_users) => {
+        checked_users.forEach((user) => {
+            if (user.isRight){
+                users.get(user.id).score = users.get(user.id).score + 10;
+            }
+        });
+        io.emit("update_users", Array.from(users.values()));
+    });
+
+    socket.on("summary", () => {
+        io.emit("summary");
+    });
+
+});
+
+server.listen(8888, () => console.log("Server running on port 8888"));

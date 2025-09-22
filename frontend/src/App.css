@@ -1,0 +1,134 @@
+.host{
+  display: flex;
+}
+
+.sidebar{
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  width: 300px;
+  max-width: 300px;
+  min-width: 300px;
+}
+
+.sidebar-item{
+  height: 50px;
+
+}
+
+.content{
+  padding: 20px;
+}
+
+button{
+  padding: 10px;
+}
+
+table{
+  border: 1px solid black;
+  border-collapse: collapse;
+}
+
+table, th, td {
+  border: 1px solid black;
+}
+
+td:nth-child(1), th:nth-child(1) {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.individual-start-questions-table tr:nth-child(n+1):nth-child(-n+6) { background: #f2f2f2; }
+.individual-start-questions-table tr:nth-child(n+7):nth-child(-n+12) { background: #d9edf7; }
+.individual-start-questions-table tr:nth-child(n+13):nth-child(-n+18) { background: #fcf8e3; }
+.individual-start-questions-table tr:nth-child(n+19):nth-child(-n+24) { background: #f2dede; }
+
+.obstacle-circle-row{
+  display: flex;
+}
+
+.obstacle-circle{
+  border-radius: 50%;
+  background-color: lightgray;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.obstacle-circle-wrong{
+  background-color: gray;
+}
+
+.is-selecting{
+  background-color: orange;
+}
+
+.wrong-answer{
+  opacity: 0.5;
+}
+
+.obstacle-image-container{
+  position: relative;
+  background-color: lightgray;
+  max-width: 400px;
+}
+
+.obstacle-image{
+  max-width: 100%;
+  display: block;
+}
+
+.obstacle-quarter-1, .obstacle-quarter-2, .obstacle-quarter-3, .obstacle-quarter-4, .obstacle-quarter-center{
+  margin-top: 0;
+  position: absolute;
+  background-color: lightgray;
+  width: 50%;
+  height: 50%;
+  z-index: 2;
+  border: 1.5px solid white;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.obstacle-quarter-1{
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.obstacle-quarter-2{
+  top: 0;
+  left: 50%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+.obstacle-quarter-3{
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.obstacle-quarter-4{
+  top: 50%;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.obstacle-quarter-center{
+  top: 25%;
+  left: 25%;
+  z-index: 3;
+}

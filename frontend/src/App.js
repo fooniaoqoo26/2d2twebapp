@@ -9,6 +9,7 @@ import StartPlayerPage from "./start/StartPlayerPage";
 import AdditionHostPage from "./addition/AdditionHostPage";
 import "./App.css";
 import {audios} from "./common/component/AudioPreloader";
+import AccelerationPlayerPage from "./acceleration/AccelerationPlayerPage";
 
 export default function App() {
     const [users, setUsers] = useState([]);
@@ -63,7 +64,7 @@ export default function App() {
                     case 3:
                         return <ObstaclePlayerPage users={users} socket={socket} time={time}/>
                     case 4:
-                        return <AccelerationHostPage users={users} socket={socket} time={time}/>
+                        return <AccelerationPlayerPage users={users} socket={socket} time={time}/>
                     case 5:
                         return <FinishPlayerPage users={users} socket={socket} time={time}/>
                     case 6:
@@ -83,19 +84,9 @@ export default function App() {
 
     return (
         <div>
-            {/*{*/}
-            {/*    renderView()*/}
-            {/*}*/}
-            {!isConnected ? <Login
-                setSocket={setSocket}
-                socket={socket}
-                setIsHost={setIsHost}
-                setIsConnected={setIsConnected}
-                setUsers={setUsers}
-            /> : null}
-            {isHost && isConnected ? <Host users={users} socket={socket} round={round} setUsers={setUsers} time={time}/> : null}
-            {round === 2 && isConnected && !isHost ? <StartPlayerPage users={users} socket={socket} time={time}/> : null}
-            {round === 3 && isConnected && !isHost ? <ObstaclePlayerPage users={users} socket={socket} time={time}/> : null}
+            {
+                renderView()
+            }
         </div>
     );
 }

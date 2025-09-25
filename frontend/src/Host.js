@@ -69,7 +69,11 @@ export default function Host(props) {
                 );
             case 4:
                 return (
-                    <AccelerationHostPage/>
+                    <AccelerationHostPage
+                        time={props.time}
+                        socket={props.socket} users={props.users}
+                        setUsers={props.setUsers}
+                        accelerationQuestions={props.accelerationQuestions}/>
                 );
             case 5:
                 return (

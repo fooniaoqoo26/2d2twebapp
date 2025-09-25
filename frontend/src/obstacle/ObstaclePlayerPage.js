@@ -107,9 +107,11 @@ export default function ObstaclePlayerPage(props) {
                 {obstacleQuestions?.[3]?.isRight ? null : <h3 className="obstacle-quarter-4">4</h3>}
                 {obstacleQuestions?.[4]?.isRight ? null : <h3 className="obstacle-quarter-center"></h3>}
             </div>
-            <h1>Chướng ngại vật có {obstacleQuestions?.[5]?.answer?.replace(/\s/g, "")?.length} chữ cái</h1>
-        <ObstacleItem question={obstacleQuestions?.[0]}/>
-        <ObstacleItem question={obstacleQuestions?.[1]}/>
+            {obstacleQuestions?.[5]?.isRight
+                ? <h1>Chướng ngại vật: {obstacleQuestions?.[5]?.answer}</h1>
+                : <h1>Chướng ngại vật có {obstacleQuestions?.[5]?.answer?.replace(/\s/g, "")?.length} chữ cái</h1>}
+            <ObstacleItem question={obstacleQuestions?.[0]}/>
+            <ObstacleItem question={obstacleQuestions?.[1]}/>
         <ObstacleItem question={obstacleQuestions?.[2]}/>
         <ObstacleItem question={obstacleQuestions?.[3]}/>
         {getCurrentQuestion()}

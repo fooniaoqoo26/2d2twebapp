@@ -116,7 +116,11 @@ export default function ObstacleHostPage(props) {
     }
 
     const checkAnswerObstacle = () => {
-        props.socket.emit("obstacle::check_answer_obstacle", props.users);
+        props.socket.emit("obstacle::check_answer_obstacle", props.users, props.obstacleQuestions);
+    }
+
+    const resetAnswerObstacle = () => {
+        props.socket.emit("obstacle::reset_answer_obstacle");
     }
 
     return <div>
@@ -134,6 +138,7 @@ export default function ObstacleHostPage(props) {
         <button onClick={() => showImages()}>Mở hình ảnh</button>
         <button onClick={() => updateObstacle()}>Cập nhật CNV</button>
         <button onClick={() => checkAnswerObstacle()}>Chấm điểm CNV</button>
+        <button onClick={() => resetAnswerObstacle()}>Reset bấm chuông</button>
         <button onClick={() => finishObstacle()}>Kết thúc vòng thi</button>
 
         <h1>Câu hỏi vượt chướng ngại vật</h1>
@@ -200,7 +205,7 @@ export default function ObstacleHostPage(props) {
                 </thead>
                 <tbody>
                 {props.users.map((user, index) => (
-                    <tr key={index} className={user.isAnswering ? "user-answering" : ""}>
+                    <tr key={index} className={user.isAnswering ? "is-selecting" : ""}>
                         <td>{user.username}</td>
                         <td>{user.score}</td>
                         <td>

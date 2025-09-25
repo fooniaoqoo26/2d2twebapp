@@ -236,16 +236,18 @@ io.on("connection", (socket) => {
         io.emit("obstacle::show_answers");
     });
 
-    socket.on("obstacle::check_answer", (checked_users) => {
+    socket.on("obstacle::check_answer", (checked_users, obstacle_questions) => {
         console.log(checked_users);
         let rightUsers = 0;
+
         checked_users.forEach((user) => {
             if (user.isRight){
-                users.get(user.id).score = users.get(user.id).score + 10;
+                users.get(user.id).score = users.get(user.id).score + (obstacle_questions?.[4]?.isSelecting ? 20 : 10);
                 rightUsers++;
             }
             users.get(user.id).isRight = user.isRight;
         });
+
         io.emit("update_users", Array.from(users.values()));
         if (rightUsers === 0){
             io.emit("obstacle::wrong_answer");
@@ -275,15 +277,41 @@ io.on("connection", (socket) => {
         }
     });
 
-    socket.on("obstacle::check_answer_obstacle", (checked_users) => {
+    socket.on("obstacle::check_answer_obstacle", (checked_users, obstacle_questions) => {
+        let rightUser = null;
         checked_users.forEach((user) => {
             if (user.isRight){
-                users.get(user.id).score = users.get(user.id).score + 10;
+                rightUser = user;
             }
+            users.get(user.id).isAnswering = false;
         });
+
+        if (rightUser){
+            let answeredQuestions = 0;
+            obstacle_questions.forEach((question) => {
+                if (question.isSelected || question.isSelected){
+                    answeredQuestions++;
+                }
+                question.isRight = true;
+            });
+            users.get(rightUser.id).score = 70 - 10 * answeredQuestions.length;
+            io.emit("obstacle::right_answer_obstacle");
+
+
+            io.emit("obstacle::update_obstacle", obstacle_questions);
+        } else {
+            io.emit("obstacle::wrong_answer");
+        }
         io.emit("update_users", Array.from(users.values()));
     });
 
+    socket.on("obstacle::reset_answer_obstacle", () => {
+        answerIndex = 1;
+        for (const [id, user] of users) {
+            user.isAnswering = false;
+        }
+        io.emit("update_users", Array.from(users.values()));
+    })
     socket.on("summary", () => {
         io.emit("summary");
     });

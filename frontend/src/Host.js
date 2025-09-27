@@ -73,7 +73,7 @@ export default function Host(props) {
                         time={props.time}
                         socket={props.socket} users={props.users}
                         setUsers={props.setUsers}
-                        accelerationQuestions={props.accelerationQuestions}/>
+                        accelerationQuestions={accelerationQuestions}/>
                 );
             case 5:
                 return (

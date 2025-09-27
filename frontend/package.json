@@ -18,7 +18,7 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "run": "npm start"
+    "run-fe": "npm start"
   },
   "eslintConfig": {
     "extends": [

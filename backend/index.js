@@ -7,10 +7,40 @@ const xlsx = require("xlsx");
 
 const app = express();
 
-const upload = multer({ storage: multer.memoryStorage() });
+const excelUpload = multer({ storage: multer.memoryStorage() });
+
+// Cấu hình lưu media file
+const mediaStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, "uploads/"),
+    filename: (req, file, cb) => cb(null, file.originalname),
+});
+
+// Lọc loại file: chỉ cho ảnh và video
+const mediaFileFilter = (req, file, cb) => {
+    if (
+        file.mimetype.startsWith("image/") ||
+        file.mimetype.startsWith("video/")
+    ) {
+        cb(null, true);
+    } else {
+        cb(new Error("Chỉ chấp nhận ảnh hoặc video"), false);
+    }
+};
+
+const mediaUpload = multer({ mediaStorage, mediaFileFilter });
 
 app.use(cors());
-app.post("/upload", upload.single("file"), (req, res) => {
+
+app.use("/uploads", express.static("uploads"));
+
+app.post("/upload-media", mediaUpload.array("files", 20), (req, res) => {
+    res.json({
+        message: "Upload thành công!",
+        files: req.files,
+    });
+});
+
+app.post("/upload", excelUpload.single("file"), (req, res) => {
     if (!req.file) return res.status(400).json({ error: "No file uploaded!" });
 
     try {
@@ -104,17 +134,15 @@ io.on("connection", (socket) => {
 
     socket.on("start_count", (data) => {
         isAllowAnswer = true;
-        startAnswerTime = process.hrtime.bigint();
         let x = data;
-
         io.emit("count", x);
-
+        startAnswerTime = process.hrtime.bigint();
         const interval = setInterval(() => {
             x--;
             io.emit("count", x);
             if (x <= 0) {
-                clearInterval(interval);
                 isAllowAnswer = false;
+                clearInterval(interval);
             }
         }, 1000);
     });
@@ -213,6 +241,10 @@ io.on("connection", (socket) => {
     });
 
     socket.on("obstacle::question", (questions) => {
+        for (const [id, user] of users) {
+            user.answer = "";
+            user.answerTime = 0;
+        }
         io.emit("obstacle::question", questions);
     });
 
@@ -221,8 +253,9 @@ io.on("connection", (socket) => {
     });
 
     socket.on("obstacle::answer", (answer) => {
+        let answerTime = Number(process.hrtime.bigint() - startAnswerTime) / 1e9;
         if (isAllowAnswer){
-            users.get(socket.id).answerTime = Number(process.hrtime.bigint() - startAnswerTime) / 1e9;
+            users.get(socket.id).answerTime = answerTime;
             users.get(socket.id).answer = answer;
             io.emit("update_users", Array.from(users.values()));
         }
@@ -311,7 +344,82 @@ io.on("connection", (socket) => {
             user.isAnswering = false;
         }
         io.emit("update_users", Array.from(users.values()));
-    })
+    });
+
+    socket.on("acceleration::question", (question) => {
+        for (const [id, user] of users) {
+            user.answer = "";
+            user.answerTime = 0;
+        }
+        io.emit("update_users", Array.from(users.values()));
+        io.emit("acceleration::question", question);
+    });
+
+    socket.on("acceleration::answer_time", (time) => {
+        io.emit("acceleration::answer_time", time);
+    });
+
+    socket.on("acceleration::answer", (answer) => {
+        let answerTime = Number(process.hrtime.bigint() - startAnswerTime) / 1e9;
+        if (isAllowAnswer){
+            users.get(socket.id).answerTime = answerTime;
+            users.get(socket.id).answer = answer;
+            io.emit("update_users", Array.from(users.values()));
+        }
+    });
+
+    socket.on("acceleration::show_answers", () => {
+        for (const [id, user] of users) {
+            user.isRight = true;
+        }
+        let sortedUsers = Array.from(users.values()).sort((a, b) => {
+            if (a.answer && b.answer){
+                return a.answerTime - b.answerTime;
+            } else {
+                return b.answer.length - a.answer.length;
+            }
+        });
+
+        io.emit("update_users", sortedUsers);
+        io.emit("acceleration::show_answers");
+    });
+
+    socket.on("acceleration::check_answer", (checked_users) => {
+        console.log(checked_users);
+        let rightUsers = 0;
+        let score = 40;
+
+        checked_users.sort((a, b) => {
+            if (a.answer && b.answer){
+                return a.answerTime - b.answerTime;
+            } else {
+                return b.answer.length - a.answer.length;
+            }
+        });
+
+        checked_users.forEach((user) => {
+            if (user.isRight){
+                users.get(user.id).score = users.get(user.id).score + score;
+                user.score = user.score + score;
+                score = score - 10;
+                rightUsers++;
+            }
+            users.get(user.id).isRight = user.isRight;
+        });
+
+        io.emit("update_users", checked_users);
+        if (rightUsers === 0){
+            io.emit("acceleration::wrong_answer");
+        } else {
+            io.emit("acceleration::right_answer");
+        }
+    });
+
+    socket.on("acceleration::hide_answers", () => {
+        io.emit("update_users", Array.from(users.values()));
+        io.emit("acceleration::hide_answers");
+    });
+
     socket.on("summary", () => {
         io.emit("summary");
     });

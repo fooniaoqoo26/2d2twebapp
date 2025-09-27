@@ -34,6 +34,8 @@ export default function App() {
                         audios.startStart.play();
                     } else if (round === 3){
                         audios.obstacleStart.play();
+                    } else if (round === 4){
+                        audios.accelerationStart.play();
                     }
                 }
             });

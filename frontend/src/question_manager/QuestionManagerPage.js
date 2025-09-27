@@ -9,20 +9,25 @@ export default function QuestionManagerPage(props) {
         };
     }, []);
 
-    const [file, setFile] = useState(null);
+    const [excelFile, setExcelFile] = useState(null);
+    const [mediaFiles, setMediaFiles] = useState([]);
 
-    const handleFileChange = (e) => {
-        setFile(e.target.files[0]);
+    const handleExcelFileChange = (e) => {
+        setExcelFile(e.target.files[0]);
     };
 
-    const handleUpload = async () => {
-        if (!file) return alert("Chọn file Excel trước!");
+    const handleMediaFilesChange = (e) => {
+        setMediaFiles(e.target.files);
+    };
+
+    const handleUploadExcel = async () => {
+        if (!excelFile) return alert("Chọn file Excel trước!");
 
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append("file", excelFile);
 
         try {
-            const res = await fetch("http://localhost:8888/upload", {
+            const res = await fetch("http://" + window.location.hostname + ":8888/upload", {
                 method: "POST",
                 body: formData,
             });
@@ -40,10 +45,39 @@ export default function QuestionManagerPage(props) {
         }
     };
 
+    const handleUploadMedia = async () => {
+        if (mediaFiles.length === 0) return alert("Chọn ít nhất 1 file!");
+
+        const formData = new FormData();
+        for (let i = 0; i < mediaFiles.length; i++) {
+            formData.append("files", mediaFiles[i]);
+        }
+
+        try {
+            const res = await fetch("http://" + window.location.hostname + ":8888/upload-media", {
+                method: "POST",
+                body: formData,
+            });
+            const data = await res.json();
+            console.log(data);
+            alert("Upload thành công!");
+        } catch (err) {
+            console.error(err);
+            alert("Upload thất bại!");
+        }
+    };
 
     return <div>
-        <input type="file" accept=".xlsx,.xls" onChange={handleFileChange}/>
-        <button onClick={handleUpload}>Upload Excel</button>
+        <input
+            type="file"
+            multiple
+            onChange={handleMediaFilesChange}
+            accept="image/*,video/*"
+        />
+        <button onClick={handleUploadMedia}>Upload media</button>
+        <h1></h1>
+        <input type="file" accept=".xlsx,.xls" onChange={handleExcelFileChange}/>
+        <button onClick={handleUploadExcel}>Upload Excel</button>
         <h1>Câu hỏi khởi động riêng</h1>
         <div>
             <table className="individual-start-questions-table">

@@ -14,22 +14,22 @@ export default function AccelerationHostPage(props) {
     const previousQuestion = () => {
         if (currentIndex > 0){
             let previousIndex = currentIndex - 1;
-            props.socket.emit("acceleration::question", props.accelerationQuestions?.[previousIndex]?.question);
+            props.socket.emit("acceleration::question", props.accelerationQuestions?.[previousIndex]);
             setCurrentIndex(previousIndex);
         }
     }
 
     const nextQuestion = () => {
-        if (currentIndex < props.individualStartQuestions.length - 1){
+        if (currentIndex < props.accelerationQuestions.length - 1){
             let nextIndex = currentIndex + 1;
-            props.socket.emit("acceleration::question", props.accelerationQuestions?.[nextIndex]?.question);
+            props.socket.emit("acceleration::question", props.accelerationQuestions?.[nextIndex]);
             setCurrentIndex(nextIndex);
         }
     }
 
     const startAnswerTime = () => {
-        props.socket.emit("acceleration::answer_time");
-        props.socket.emit("start_count", 15);
+        props.socket.emit("acceleration::answer_time", (currentIndex + 1) * 10);
+        props.socket.emit("start_count", (currentIndex + 1) * 10);
     }
 
     const showAnswers = () => {

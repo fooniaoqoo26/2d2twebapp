@@ -27,7 +27,10 @@ const mediaFileFilter = (req, file, cb) => {
     }
 };
 
-const mediaUpload = multer({ mediaStorage, mediaFileFilter });
+const mediaUpload = multer({
+    storage: mediaStorage,
+    fileFilter: mediaFileFilter
+});
 
 app.use(cors());
 

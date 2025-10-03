@@ -77,7 +77,12 @@ export default function Host(props) {
                 );
             case 5:
                 return (
-                    <FinishHostPage/>
+                    <FinishHostPage
+                        time={props.time}
+                        socket={props.socket} users={props.users}
+                        setUsers={props.setUsers}
+                        finishQuestions={finishQuestions}
+                        setFinishQuestions={setFinishQuestions}/>
                 );
             case 6:
                 return (

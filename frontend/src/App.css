@@ -132,3 +132,12 @@ td:nth-child(1), th:nth-child(1) {
   left: 25%;
   z-index: 3;
 }
+
+.finish-package-container{
+  display: flex;
+}
+
+.finish-package{
+  display: flex;
+  flex-direction: column;
+}

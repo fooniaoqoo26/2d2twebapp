@@ -423,6 +423,38 @@ io.on("connection", (socket) => {
         io.emit("acceleration::hide_answers");
     });
 
+    socket.on("finish::individual_start", (currentId) => {
+        for (const [id, user] of users) {
+            user.isAnswering = id === currentId;
+        }
+        io.emit("finish::individual_start");
+        io.emit("update_users", Array.from(users.values()));
+    });
+
+    socket.on("finish::package", (packageQuestion) => {
+        io.emit("finish::package", packageQuestion);
+    });
+
+    socket.on("finish::choose_package_done", () => {
+        io.emit("finish::choose_package_done");
+    });
+
+    socket.on("finish::using_hopeful_star", (value) => {
+        io.emit("finish::using_hopeful_star", value);
+    });
+
+    socket.on("finish::question", (question) => {
+        io.emit("finish::question", question);
+    });
+
+    socket.on("finish::answer_time_15s", () => {
+        io.emit("finish::answer_time_15s");
+    });
+
+    socket.on("finish::answer_time_20s", () => {
+        io.emit("finish::answer_time_20s");
+    });
+
     socket.on("summary", () => {
         io.emit("summary");
     });

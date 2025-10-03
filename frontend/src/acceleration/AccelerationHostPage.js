@@ -97,5 +97,34 @@ export default function AccelerationHostPage(props) {
             </table>
 
         </div>
+
+        <h1>Câu hỏi tăng tốc</h1>
+        <div>
+            <table>
+                <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Câu hỏi</th>
+                    <th>Đáp án</th>
+                    <th>Hình ảnh</th>
+                    <th>Âm thanh</th>
+                    <th>Video</th>
+                </tr>
+                </thead>
+                <tbody>
+                {props.accelerationQuestions.map((question, index) => (
+                    <tr key={index}>
+                        <td>{question?.index}</td>
+                        <td>{question.question}</td>
+                        <td>{question.answer}</td>
+                        <td>{question.image}</td>
+                        <td>{question.audio}</td>
+                        <td>{question.video}</td>
+                    </tr>
+                ))}
+                </tbody>
+            </table>
+
+        </div>
     </div>
 }

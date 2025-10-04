@@ -96,6 +96,22 @@ export default function Host(props) {
         }
     };
 
+    const deleteUser = (index) => {
+        let users = [...props.users];
+        users.splice(index, 1);
+        props.setUsers(users);
+    }
+
+    const onUserScoreChange = (e, index) => {
+        let users = [...props.users];
+        users[index].score = e.target.value;
+        props.setUsers(users);
+    }
+
+    const updateUser = () => {
+        props.socket.emit("update_users", props.users);
+    }
+
     return (
         <div className="host">
             <div className="sidebar">
@@ -119,12 +135,13 @@ export default function Host(props) {
                         </thead>
                         <tbody>
                         {props.users.map((user, index) => (
-                            <tr key={index} className={user.isAnswering ? "user-answering" : ""}>
+                            <tr key={index} className={user.isAnswering ? "is-selecting" : ""}>
                                 <td>{user.username}</td>
-                                <td>{user.score}</td>
                                 <td>
-                                    <button>Xoá</button>
-                                    <input type="checkbox"/>
+                                    <input value={user.score} onChange={(e) => onUserScoreChange(e, index)}/>
+                                </td>
+                                <td>
+                                    <button onClick={() => deleteUser(index)}>Xoá</button>
                                 </td>
                             </tr>
                         ))}
@@ -132,7 +149,7 @@ export default function Host(props) {
                     </table>
 
                 </div>
-                <button>Cập nhật</button>
+                <button onClick={() => updateUser()}>Cập nhật</button>
             </div>
             <div className="content">
                 {renderMainContent()}

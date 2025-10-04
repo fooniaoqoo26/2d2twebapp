@@ -50,6 +50,13 @@ export default function FinishPlayerPage(props) {
                 }
             });
 
+            props.socket.on("finish::play_question_video", () => {
+                console.log(videoUrl);
+                if (videoRef?.current) {
+                    videoRef?.current?.play();
+                }
+            })
+
             props.socket.on("finish::answer_time_15s", () => {
                 audios.finish15SThinking.play();
             });
@@ -64,6 +71,14 @@ export default function FinishPlayerPage(props) {
 
             props.socket.on("finish::answer", () => {
                audios.finishAnswer.play();
+            });
+
+            props.socket.on("finish::right_answer", () => {
+                audios.finishRightAnswer.play();
+            });
+
+            props.socket.on("finish::wrong_answer", () => {
+                audios.finishWrongAnswer.play();
             });
 
             props.socket.on("finish::individual_finish", () => {
@@ -115,7 +130,11 @@ export default function FinishPlayerPage(props) {
                 {question?.video ? <video src={videoUrl} preload="auto" width="480" ref={videoRef}/> : null}
             </div>}
 
-            <button onClick={() => answerQuestion()}>Giành quyền trả lời</button>
+            {
+                props.users.filter((user) => user.isSelected)?.[0]?.id !== props.socket.id
+                    ? <button onClick={() => answerQuestion()}>Giành quyền trả lời</button>
+                    : null
+            }
 
             <div className="user-container">
                 <table>

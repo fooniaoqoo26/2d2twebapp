@@ -447,7 +447,19 @@ io.on("connection", (socket) => {
 
     socket.on("finish::question", (question) => {
         io.emit("finish::question", question);
+        for (const [id, user] of users) {
+            if (user.isSelected){
+                user.isAnswering = true;
+            } else {
+                user.isAnswering = false;
+            }
+        }
+        io.emit("update_users", Array.from(users.values()));
     });
+
+    socket.on("finish::play_question_video", () => {
+        io.emit("finish::play_question_video");
+    })
 
     socket.on("finish::answer_time_15s", () => {
         io.emit("finish::answer_time_15s");
@@ -475,12 +487,18 @@ io.on("connection", (socket) => {
                 users.get(userAnsweringId).score += questionScore;
             }
         } else {
-
+            if (!isUsingHopefulStar) {
+                users.get(userAnsweringId).score += questionScore;
+                users.get(userSelectedId).score -= questionScore;
+            } else {
+                users.get(userAnsweringId).score += questionScore;
+            }
         }
-       io.emit("finish::right_answer");
+        io.emit("finish::right_answer");
+        io.emit("update_users", Array.from(users.values()));
     });
 
-    socket.on("finish::wrong_answer", () => {
+    socket.on("finish::wrong_answer", (isUsingHopefulStar, questionScore) => {
         let userAnsweringId = null;
         let userSelectedId = null;
         for (const [id, user] of users) {
@@ -491,7 +509,15 @@ io.on("connection", (socket) => {
                 userSelectedId = id;
             }
         }
+        if (userAnsweringId === userSelectedId){
+            if (isUsingHopefulStar) {
+                users.get(userAnsweringId).score -= questionScore;
+            }
+        } else {
+            users.get(userAnsweringId).score -= questionScore / 2;
+        }
         io.emit("finish::wrong_answer");
+        io.emit("update_users", Array.from(users.values()));
     });
 
     socket.on("finish::allow_other_answer", () => {
@@ -513,6 +539,10 @@ io.on("connection", (socket) => {
     socket.on("summary", () => {
         io.emit("summary");
     });
+
+    socket.on("update_users", (users) => {
+        io.emit("update_users", users);
+    })
 
 });
 

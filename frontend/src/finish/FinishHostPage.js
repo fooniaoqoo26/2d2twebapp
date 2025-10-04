@@ -58,6 +58,10 @@ export default function FinishHostPage(props) {
         setIsUsingHopefulStar(temp);
     }
 
+    const playQuestionVideo = () => {
+        props.socket.emit("finish::play_question_video");
+    }
+
     const chooseQuestion = (selectingQuestion) => {
         setQuestion(selectingQuestion);
         props.socket.emit("finish::question", selectingQuestion);
@@ -78,7 +82,7 @@ export default function FinishHostPage(props) {
     }
 
     const wrongAnswer = () => {
-        props.socket.emit("finish::wrong_answer");
+        props.socket.emit("finish::wrong_answer",isUsingHopefulStar, question.score);
     }
 
     const fiveSecond = () => {
@@ -98,6 +102,7 @@ export default function FinishHostPage(props) {
             <button onClick={() => startIndividualTurn(3)}>Thí sinh 4</button>
             <button onClick={() => choosePackage()}>Chọn gói câu hỏi</button>
             <button onClick={() => usingHopefulStar()}>Ngôi sao hy vọng</button>
+            <button onClick={() => playQuestionVideo()}>Phát video</button>
             <button onClick={() => startAnswerTime()}>Thời gian suy nghĩ</button>
             <button onClick={() => rightAnswer()}>Đúng</button>
             <button onClick={() => wrongAnswer()}>Sai</button>

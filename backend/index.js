@@ -136,7 +136,6 @@ io.on("connection", (socket) => {
     });
 
     socket.on("start_count", (data) => {
-        isAllowAnswer = true;
         let x = data;
         io.emit("count", x);
         startAnswerTime = process.hrtime.bigint();
@@ -196,9 +195,9 @@ io.on("connection", (socket) => {
 
     socket.on("start::common::answer", (currentId) => {
         if (isAllowAnswer){
+            isAllowAnswer = false;
             for (const [id, user] of users) {
                 user.isAnswering = id === currentId;
-                isAllowAnswer = false;
             }
             io.emit("update_users", Array.from(users.values()));
             io.emit("start::common::answer");
@@ -252,6 +251,7 @@ io.on("connection", (socket) => {
     });
 
     socket.on("obstacle::answer_time", () => {
+        isAllowAnswer = true;
         io.emit("obstacle::answer_time");
     });
 
@@ -359,6 +359,7 @@ io.on("connection", (socket) => {
     });
 
     socket.on("acceleration::answer_time", (time) => {
+        isAllowAnswer = true;
         io.emit("acceleration::answer_time", time);
     });
 
@@ -425,6 +426,7 @@ io.on("connection", (socket) => {
 
     socket.on("finish::individual_start", (currentId) => {
         for (const [id, user] of users) {
+            user.isSelected = id === currentId;
             user.isAnswering = id === currentId;
         }
         io.emit("finish::individual_start");
@@ -453,6 +455,59 @@ io.on("connection", (socket) => {
 
     socket.on("finish::answer_time_20s", () => {
         io.emit("finish::answer_time_20s");
+    });
+
+    socket.on("finish::right_answer", (isUsingHopefulStar, questionScore) => {
+        let userAnsweringId = null;
+        let userSelectedId = null;
+        for (const [id, user] of users) {
+            if (user.isAnswering) {
+                userAnsweringId = id;
+            }
+            if (user.isSelected){
+                userSelectedId = id;
+            }
+        }
+        if (userAnsweringId === userSelectedId){
+            if (isUsingHopefulStar) {
+                users.get(userAnsweringId).score += questionScore * 2;
+            } else {
+                users.get(userAnsweringId).score += questionScore;
+            }
+        } else {
+
+        }
+       io.emit("finish::right_answer");
+    });
+
+    socket.on("finish::wrong_answer", () => {
+        let userAnsweringId = null;
+        let userSelectedId = null;
+        for (const [id, user] of users) {
+            if (user.isAnswering) {
+                userAnsweringId = id;
+            }
+            if (user.isSelected){
+                userSelectedId = id;
+            }
+        }
+        io.emit("finish::wrong_answer");
+    });
+
+    socket.on("finish::allow_other_answer", () => {
+        isAllowAnswer = true;
+       io.emit("finish::allow_other_answer");
+    });
+
+    socket.on("finish::answer", (currentId) => {
+        if (isAllowAnswer){
+            isAllowAnswer = false;
+            for (const [id, user] of users) {
+                user.isAnswering = id === currentId;
+            }
+            io.emit("update_users", Array.from(users.values()));
+            io.emit("finish::answer");
+        }
     });
 
     socket.on("summary", () => {

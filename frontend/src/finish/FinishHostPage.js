@@ -66,21 +66,24 @@ export default function FinishHostPage(props) {
     const startAnswerTime = () => {
         if (question.score === 20){
             props.socket.emit("finish::answer_time_15s");
+            props.socket.emit("start_count", 15);
         } else {
             props.socket.emit("finish::answer_time_20s");
+            props.socket.emit("start_count", 20);
         }
     }
 
     const rightAnswer = () => {
-        props.socket.emit("finish::right_answer");
+        props.socket.emit("finish::right_answer",isUsingHopefulStar, question.score);
     }
 
     const wrongAnswer = () => {
-        props.socket.emit("finish::right_answer");
+        props.socket.emit("finish::wrong_answer");
     }
 
     const fiveSecond = () => {
         props.socket.emit("finish::allow_other_answer");
+        props.socket.emit("start_count", 5);
     }
 
     const finishIndividualTurn = () => {

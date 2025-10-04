@@ -50,10 +50,6 @@ export default function FinishPlayerPage(props) {
                 }
             });
 
-            props.socket.on("finish::allow_other_answer", () => {
-                audios.finish5S.play();
-            });
-
             props.socket.on("finish::answer_time_15s", () => {
                 audios.finish15SThinking.play();
             });
@@ -62,7 +58,13 @@ export default function FinishPlayerPage(props) {
                 audios.finish20SThinking.play();
             });
 
+            props.socket.on("finish::allow_other_answer", () => {
+                audios.finish5S.play();
+            });
 
+            props.socket.on("finish::answer", () => {
+               audios.finishAnswer.play();
+            });
 
             props.socket.on("finish::individual_finish", () => {
                 setQuestion(null);

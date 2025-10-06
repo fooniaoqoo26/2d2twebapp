@@ -5,6 +5,7 @@ export default function Login(props) {
     const [ip, setIp] = useState("");
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
         setIp(window.location.hostname);
@@ -13,6 +14,7 @@ export default function Login(props) {
     }, []);
 
     const login = () => {
+        setIsLoading(true);
         if (!username.trim()) {
             return;
         }
@@ -29,6 +31,7 @@ export default function Login(props) {
 
         // Khi kết nối thành công
         socket.on("connect", () => {
+            setIsLoading(false);
             props.setSocket(socket);
             props.setIsConnected(true);
             if (username === "host") {
@@ -42,10 +45,12 @@ export default function Login(props) {
         })
 
         socket.on("connect_error", (err) => {
+            setIsLoading(false);
             console.error("Connection error: " + err.message);
         });
 
         socket.io.on("timeout", () => {
+            setIsLoading(false);
             console.error("Connection timed out");
         });
 
@@ -84,7 +89,8 @@ export default function Login(props) {
                 onKeyDown={(e) => handleKeyPress(e)}
                 />
             <button
-                onClick={() => login()}>Tham gia
+                disabled={isLoading}
+                onClick={() => login()}>{isLoading ? "Loading..." : "Tham gia"}
             </button>
         </div>
 

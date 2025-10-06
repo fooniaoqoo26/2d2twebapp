@@ -36,14 +36,14 @@ app.use(cors());
 
 app.use("/uploads", express.static("uploads"));
 
-app.post("/upload-media", mediaUpload.array("files", 20), (req, res) => {
+app.post("/api/upload-media", mediaUpload.array("files", 20), (req, res) => {
     res.json({
         message: "Upload thành công!",
         files: req.files,
     });
 });
 
-app.post("/upload", excelUpload.single("file"), (req, res) => {
+app.post("/api/upload", excelUpload.single("file"), (req, res) => {
     if (!req.file) return res.status(400).json({ error: "No file uploaded!" });
 
     try {
@@ -273,7 +273,6 @@ io.on("connection", (socket) => {
     });
 
     socket.on("obstacle::check_answer", (checked_users, obstacle_questions) => {
-        console.log(checked_users);
         let rightUsers = 0;
 
         checked_users.forEach((user) => {
@@ -389,7 +388,6 @@ io.on("connection", (socket) => {
     });
 
     socket.on("acceleration::check_answer", (checked_users) => {
-        console.log(checked_users);
         let rightUsers = 0;
         let score = 40;
 
@@ -546,4 +544,12 @@ io.on("connection", (socket) => {
 
 });
 
-server.listen(8888, () => console.log("Server running on port 8888"));
+const path = require("path");
+app.use(express.static(path.join(__dirname, "../frontend/build")));
+
+app.get("*", (req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/build", "index.html"));
+});
+
+const PORT = process.env.PORT || 8080;
+server.listen(PORT, () => console.log(`Server running on port ${PORT}`));

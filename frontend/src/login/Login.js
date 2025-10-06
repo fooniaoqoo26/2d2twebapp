@@ -18,7 +18,7 @@ export default function Login(props) {
         }
 
         const socket = io(
-            "localhost:8080",
+            window.location.hostname === "localhost" ? window.location.hostname + ":8080" : "",
             {
                 transports: ["websocket"],
                 auth: {

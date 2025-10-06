@@ -62,7 +62,7 @@ export default function StartPlayerPage(props) {
 
     return <div>
         <h3>Câu hỏi: {question}</h3>
-        {question?.image ? <img src={"http://" + window.location.hostname + ":8080/uploads/" + question.image}/> : null}
+        {question?.image ? <img src={(window.location.hostname === "localhost" ? "http://localhost:8080" : "") + "/uploads/" + question.image}/> : null}
         {isShowAnswerButton ? <button onClick={() => answer()}>Trả lời</button> : null}
         <div className="user-container">
             <table>

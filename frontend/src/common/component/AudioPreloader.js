@@ -45,7 +45,11 @@ export const audios = {
 };
 
 // preload toàn bộ
-Object.values(audios).forEach(audio => {
-    audio.preload = "auto";
-    audio.load();
-});
+export async function convertAudioToObjectUrl() {
+    for (const [key, audio] of Object.entries(audios)){
+        const res = await fetch(audio.src);
+        const blob = await res.blob();
+        audio.src = URL.createObjectURL(blob);
+        await audio.load();
+    }
+}

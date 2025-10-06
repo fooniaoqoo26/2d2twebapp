@@ -1,0 +1,38 @@
+app = "2d2t-test"
+primary_region = "sin"
+
+[build]
+  # Dockerfile sẽ tự build frontend + backend
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  REACT_APP_API_URL = "/api"   # frontend fetch relative path
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+# Mở port cho frontend + socket.io
+[[services.ports]]
+  port = 80
+  handlers = ["http"]
+
+[[services.ports]]
+  port = 443
+  handlers = ["tls", "http"]
+
+# Health check
+[[services.tcp_checks]]
+  interval = 10000
+  timeout = 2000
+  restart_limit = 6

@@ -99,7 +99,7 @@ export default function ObstaclePlayerPage(props) {
             <div className="obstacle-image-container">
                 <img
                     className="obstacle-image"
-                    src="https://images.ctfassets.net/hrltx12pl8hq/28ECAQiPJZ78hxatLTa7Ts/2f695d869736ae3b0de3e56ceaca3958/free-nature-images.jpg?fit=fill&w=1200&h=630"/>
+                    src={"http://" + window.location.hostname + ":8080/uploads/" + obstacleQuestions?.[5].image}/>
                 {obstacleQuestions?.[0]?.isRight ? null : <h3 className="obstacle-quarter-1">1</h3>}
                 {obstacleQuestions?.[1]?.isRight ? null : <h3 className="obstacle-quarter-2">2</h3>}
                 {obstacleQuestions?.[2]?.isRight ? null : <h3 className="obstacle-quarter-3">3</h3>}

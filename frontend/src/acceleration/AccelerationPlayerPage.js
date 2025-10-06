@@ -16,7 +16,7 @@ export default function AccelerationPlayerPage(props) {
             setQuestion(question);
             audios.accelerationShowQuestion.play();
             if (question.video) {
-                let fullVideoUrl = "http://" + window.location.hostname + ":8888/uploads/" + question.video;
+                let fullVideoUrl = "http://" + window.location.hostname + ":8080/uploads/" + question.video;
                 loadVideo(fullVideoUrl).then(r => console.log("Load video done!"));
             }
         });
@@ -86,7 +86,7 @@ export default function AccelerationPlayerPage(props) {
             <h1>{props.time}</h1>
             <h3>{question?.question}</h3>
             {question?.image ?
-                <img alt="" src={"http://" + window.location.hostname + ":8888/uploads/" + question?.image}/> : null}
+                <img alt="" src={"http://" + window.location.hostname + ":8080/uploads/" + question?.image}/> : null}
             {question?.video ? <video src={videoUrl} preload="auto" width="480" ref={videoRef}/> : null}
             <input
                 value={answer}

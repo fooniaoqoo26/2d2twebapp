@@ -45,7 +45,7 @@ export default function FinishPlayerPage(props) {
             props.socket.on("finish::question", (question) => {
                setQuestion(question);
                 if (question.video) {
-                    let fullVideoUrl = "http://" + window.location.hostname + ":8888/uploads/" + question.video;
+                    let fullVideoUrl = "http://" + window.location.hostname + ":8080/uploads/" + question.video;
                     loadVideo(fullVideoUrl).then(r => console.log("Load video done!"));
                 }
             });
@@ -125,7 +125,7 @@ export default function FinishPlayerPage(props) {
                 <h3>{question?.question}</h3>
                 {question?.image ?
                     <img width="480" alt=""
-                         src={"http://" + window.location.hostname + ":8888/uploads/" + question?.image}/> : null}
+                         src={"http://" + window.location.hostname + ":8080/uploads/" + question?.image}/> : null}
                 {question?.video ? <video src={videoUrl} preload="auto" width="480" ref={videoRef}/> : null}
             </div>}
 

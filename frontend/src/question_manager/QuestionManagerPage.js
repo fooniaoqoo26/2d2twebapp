@@ -27,7 +27,7 @@ export default function QuestionManagerPage(props) {
         formData.append("file", excelFile);
 
         try {
-            const res = await fetch("http://" + window.location.hostname + ":8888/upload", {
+            const res = await fetch("http://localhost:8080/api/upload", {
                 method: "POST",
                 body: formData,
             });
@@ -54,7 +54,7 @@ export default function QuestionManagerPage(props) {
         }
 
         try {
-            const res = await fetch("http://" + window.location.hostname + ":8888/upload-media", {
+            const res = await fetch("http://localhost:8080/api/upload-media", {
                 method: "POST",
                 body: formData,
             });

@@ -7,14 +7,13 @@ export default function AccelerationPlayerPage(props) {
     const [isShowAnswer, setIsShowAnswer] = useState(false);
     const [question, setQuestion] = useState(null);
     const [answer, setAnswer] = useState("");
-    const [videoUrl, setVideoUrl] = useState("");
+    const [videoUrl, setVideoUrl] = useState(null);
     const videoRef = useRef(null);
 
     useEffect(() => {
 
         props.socket.on("acceleration::question", (question) => {
             setQuestion(question);
-            console.log(question);
             audios.accelerationShowQuestion.play();
             if (question.video) {
                 let fullVideoUrl = "http://" + window.location.hostname + ":8888/uploads/" + question.video;

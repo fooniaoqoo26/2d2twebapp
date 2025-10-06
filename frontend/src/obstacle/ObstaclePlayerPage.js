@@ -50,7 +50,6 @@ export default function ObstaclePlayerPage(props) {
         props.socket.on("obstacle::show_image", (data) => {
             audios.obstacleShowImage.play();
             setObstacleQuestions(data);
-            console.log(data);
         });
 
         props.socket.on("obstacle::answer_obstacle", () => {

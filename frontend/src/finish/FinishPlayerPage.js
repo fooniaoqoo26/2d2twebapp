@@ -51,7 +51,6 @@ export default function FinishPlayerPage(props) {
             });
 
             props.socket.on("finish::play_question_video", () => {
-                console.log(videoUrl);
                 if (videoRef?.current) {
                     videoRef?.current?.play();
                 }

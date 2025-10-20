@@ -110,7 +110,7 @@ export default function QuestionManagerPage(props) {
         </div>
         <h1>Câu hỏi khởi động chung</h1>
         <div>
-            <table>
+            <table className="individual-start-questions-table">
                 <thead>
                 <tr>
                     <th>STT</th>
@@ -140,7 +140,7 @@ export default function QuestionManagerPage(props) {
         </div>
         <h1>Câu hỏi vượt chướng ngại vật</h1>
         <div>
-            <table>
+            <table className="individual-start-questions-table">
                 <thead>
                 <tr>
                     <th>STT</th>
@@ -170,7 +170,7 @@ export default function QuestionManagerPage(props) {
         </div>
         <h1>Câu hỏi tăng tốc</h1>
         <div>
-            <table>
+            <table className="individual-start-questions-table">
                 <thead>
                 <tr>
                     <th>STT</th>
@@ -180,6 +180,7 @@ export default function QuestionManagerPage(props) {
                     <th>Âm thanh</th>
                     <th>Video</th>
                     <th>Lĩnh vực</th>
+                    <th>Hình ảnh đáp án</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -192,6 +193,7 @@ export default function QuestionManagerPage(props) {
                         <td>{question.audio}</td>
                         <td>{question.video}</td>
                         <td>{question.category}</td>
+                        <td>{question.answerImage}</td>
                     </tr>
                 ))}
                 </tbody>

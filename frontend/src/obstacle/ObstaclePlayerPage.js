@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import ObstacleItem from "../common/component/ObstacleItem";
 import { audios } from "../common/component/AudioPreloader";
 import UserAnswer from "../common/component/UsersAnswer";
@@ -11,6 +11,8 @@ export default function ObstaclePlayerPage(props) {
     const [isShowAnswer, setIsShowAnswer] = useState(false);
     const [isShowQuestion, setIsShowQuestion] = useState(false);
     const [isAllowAnswer, setIsAllowAnswer] = useState(false);
+    const [audioUrl, setAudioUrl] = useState(null);
+    const audioRef = useRef(null);
 
     useEffect(() => {
 
@@ -28,6 +30,12 @@ export default function ObstaclePlayerPage(props) {
             }
             setIsAllowAnswer(false);
         });
+
+        props.socket.on("obstacle::play_audio", () => {
+            if (audioRef?.current) {
+                audioRef?.current?.play();
+            }
+        })
 
         props.socket.on("obstacle::answer_time", () => {
             setIsAllowAnswer(true);
@@ -73,16 +81,14 @@ export default function ObstaclePlayerPage(props) {
         };
     }, [props.socket]);
 
-    const loadVideo = async (url) => {
-        const res = await fetch(url);
-        const blob = await res.blob();
-        setVideoUrl(URL.createObjectURL(blob));
-    };
-
     const getCurrentQuestion = () => {
         let selectingQuestion = obstacleQuestions?.filter((i) => i.isSelecting === true)?.[0];
         if (selectingQuestion && isShowQuestion){
-            return <h2>{selectingQuestion.question}</h2>
+            let fullAudioUrl = selectingQuestion?.audio.startsWith("http") ? selectingQuestion.audio : (window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + selectingQuestion.audio;
+            return <div>
+                <h2>{selectingQuestion.question}</h2>
+                <audio src={fullAudioUrl} preload="auto" ref={audioRef}/>
+            </div>
         } else {
             return <h2></h2>
         }

@@ -21,6 +21,7 @@
 
 .content{
   padding: 20px;
+  box-sizing: border-box;
 }
 
 button{
@@ -30,6 +31,8 @@ button{
 table{
   border: 1px solid black;
   border-collapse: collapse;
+  table-layout: fixed;   /* ✅ bắt buộc để cột co lại */
+  word-wrap: break-word; /* cho phép xuống dòng khi text dài */
 }
 
 table, th, td {
@@ -39,6 +42,11 @@ table, th, td {
 td:nth-child(1), th:nth-child(1) {
   text-align: center;
   vertical-align: middle;
+}
+
+.individual-start-questions-table{
+  width: calc(100vw - 360px);
+  max-width: calc(100vw - 360px);
 }
 
 .individual-start-questions-table tr:nth-child(n+1):nth-child(-n+6) { background: #f2f2f2; }
@@ -179,12 +187,12 @@ button:hover{
   opacity: 0.5 !important;
 }
 
-* {
-  user-select: none;        /* chặn bôi đen */
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-}
+/** {*/
+/*  user-select: none;        !* chặn bôi đen *!*/
+/*  -webkit-user-select: none;*/
+/*  -moz-user-select: none;*/
+/*  -ms-user-select: none;*/
+/*}*/
 
 .user-answer-obstacle-list-container{
   display: flex;

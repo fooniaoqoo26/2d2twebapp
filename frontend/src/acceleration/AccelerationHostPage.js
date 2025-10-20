@@ -109,6 +109,7 @@ export default function AccelerationHostPage(props) {
                     <th>Hình ảnh</th>
                     <th>Âm thanh</th>
                     <th>Video</th>
+                    <th>Hình ảnh đáp án</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -120,6 +121,7 @@ export default function AccelerationHostPage(props) {
                         <td>{question.image}</td>
                         <td>{question.audio}</td>
                         <td>{question.video}</td>
+                        <td>{question.answerImage}</td>
                     </tr>
                 ))}
                 </tbody>

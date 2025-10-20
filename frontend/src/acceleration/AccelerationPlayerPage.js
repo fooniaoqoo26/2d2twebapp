@@ -5,12 +5,13 @@ import "./AccelerationPlayerPage.css";
 
 export default function AccelerationPlayerPage(props) {
 
-    const [isShowAnswer, setIsShowAnswer] = useState(false);
+    const [isShowUsersAnswer, setIsShowUsersAnswer] = useState(false);
     const [question, setQuestion] = useState(null);
     const [answer, setAnswer] = useState("");
     const [videoUrl, setVideoUrl] = useState(null);
     const videoRef = useRef(null);
     const [isAllowAnswer, setIsAllowAnswer] = useState(false);
+    const [isShowAnswer, setIsShowAnswer] = useState(false);
 
     useEffect(() => {
 
@@ -47,12 +48,12 @@ export default function AccelerationPlayerPage(props) {
         });
 
         props.socket.on("acceleration::show_answers", () => {
-            setIsShowAnswer(true);
+            setIsShowUsersAnswer(true);
             audios.accelerationShowAnswer.play();
         });
 
         props.socket.on("acceleration::hide_answers", () => {
-            setIsShowAnswer(false);
+            setIsShowUsersAnswer(false);
         });
 
         props.socket.on("acceleration::wrong_answer", () => {
@@ -98,16 +99,18 @@ export default function AccelerationPlayerPage(props) {
         }
     }
 
-    return isShowAnswer
+    return isShowUsersAnswer
         ? <UserAnswer users={props.users} socket={props.socket}/> :
         <div className="page start-player-page">
             <img className="logo" src={"images/logo.png"} alt=""/>
             <h1 className="page-title">TĂNG TỐC</h1>
             <div className="acceleration-question-container">
                 <div className="acceleration-question">{question?.question}</div>
-                {question?.video ? <video src={videoUrl} preload="auto" ref={videoRef}/> : null}
-                {question?.image ? <img
+                {!isShowAnswer && question?.video ? <video src={videoUrl} preload="auto" ref={videoRef}/> : null}
+                {!isShowAnswer && question?.image ? <img
                     src={(window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question.image}/> : null}
+                {isShowAnswer && question?.answerImage ? <img
+                    src={(window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question.answerImage}/> : null}
                 {getCurrentAnswer()}
                 <input
                     placeholder="Nhập câu trả lời, Enter để gửi"

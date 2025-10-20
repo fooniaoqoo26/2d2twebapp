@@ -3,7 +3,6 @@ import '../../obstacle/ObstaclePlayerPage.css';
 export default function ObstacleItem(props) {
 
     useEffect(() => {
-        console.log(props.question);
 
         return () => {
 

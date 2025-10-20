@@ -93,7 +93,7 @@ export default function QuestionManagerPage(props) {
                 </tr>
                 </thead>
                 <tbody>
-                {props.commonStartQuestions.map((question, index) => (
+                {props.individualStartQuestions.map((question, index) => (
                     <tr key={index}>
                         <td>{question.index}</td>
                         <td>{question.question}</td>
@@ -123,7 +123,7 @@ export default function QuestionManagerPage(props) {
                 </tr>
                 </thead>
                 <tbody>
-                {props.individualStartQuestions.map((question, index) => (
+                {props.commonStartQuestions.map((question, index) => (
                     <tr key={index}>
                         <td>{question.index}</td>
                         <td>{question.question}</td>

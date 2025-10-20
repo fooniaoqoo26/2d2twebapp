@@ -3,21 +3,9 @@ import {useEffect, useState} from "react";
 export default function StartHostPage(props) {
 
     const [currentIndex, setCurrentIndex] = useState(-1);
-    const [question, setQuestion] = useState("");
+    const [currentUserIndex, setCurrentUserIndex] = useState(-1);
 
     useEffect(() => {
-
-        props.socket.on("start::question", (question) => {
-            setQuestion(question);
-        });
-
-        props.socket.on("start::individual::start", () => {
-            setQuestion("");
-        });
-
-        props.socket.on("start::common::start", () => {
-            setQuestion("");
-        });
 
         return () => {
 
@@ -31,26 +19,15 @@ export default function StartHostPage(props) {
 
     const startIndividualTurn = (index) => {
         props.socket.emit("start::individual::turn", props.users?.[index]?.id);
-        switch (index){
-            case 0:
-                setCurrentIndex(-1);
-                break;
-            case 1:
-                setCurrentIndex(5);
-                break;
-            case 2:
-                setCurrentIndex(11);
-                break;
-            case 3:
-                setCurrentIndex(17);
-                break;
-        }
+        setCurrentIndex(index * 6 - 1);
+        setCurrentUserIndex(index);
     }
 
     const nextIndividualQuestion = () => {
-        if (currentIndex < props.individualStartQuestions.length - 1){
+        if (currentIndex < currentUserIndex * 6 + 5){
             let nextIndex = currentIndex + 1;
             props.socket.emit("start::question", props.individualStartQuestions?.[nextIndex]?.question);
+            props.socket.emit("start::show_answer", props.individualStartQuestions?.[nextIndex]?.answer);
             setCurrentIndex(nextIndex);
         }
     }
@@ -59,8 +36,13 @@ export default function StartHostPage(props) {
         if (currentIndex > 0){
             let previousIndex = currentIndex - 1;
             props.socket.emit("start::question", props.individualStartQuestions?.[previousIndex]?.question);
+            props.socket.emit("start::show_answer", props.individualStartQuestions?.[previousIndex]?.answer);
             setCurrentIndex(previousIndex);
         }
+    }
+
+    const startAnswerTime = () => {
+        props.socket.emit("start_count", 5);
     }
 
     const trueIndividualAnswer = () => {
@@ -86,6 +68,7 @@ export default function StartHostPage(props) {
         if (currentIndex < props.commonStartQuestions.length - 1){
             let nextIndex = currentIndex + 1;
             props.socket.emit("start::question", props.commonStartQuestions?.[nextIndex]?.question);
+            props.socket.emit("start::show_answer", props.commonStartQuestions?.[nextIndex]?.answer);
             setCurrentIndex(nextIndex);
         }
     }
@@ -94,18 +77,19 @@ export default function StartHostPage(props) {
         if (currentIndex > 0){
             let previousIndex = currentIndex - 1;
             props.socket.emit("start::question", props.commonStartQuestions?.[previousIndex]?.question);
+            props.socket.emit("start::show_answer", props.commonStartQuestions?.[previousIndex]?.answer);
             setCurrentIndex(previousIndex);
         }
     }
 
     const trueCommonAnswer = () => {
         props.socket.emit("start::common::true");
-        nextIndividualQuestion();
+        nextCommonQuestion();
     }
 
     const falseCommonAnswer = () => {
         props.socket.emit("start::common::false");
-        nextIndividualQuestion();
+        nextCommonQuestion();
     }
 
     const resetCommonAnswer = () => {
@@ -125,11 +109,13 @@ export default function StartHostPage(props) {
         <h1></h1>
         <button onClick={() => previousIndividualQuestion()}>Câu trước</button>
         <button onClick={() => nextIndividualQuestion()}>Câu tiếp theo</button>
+        <button onClick={() => startAnswerTime()}>5s trả lời</button>
         <button onClick={() => trueIndividualAnswer()}>Đúng</button>
         <button onClick={() => falseIndividualAnswer()}>Sai</button>
         <button onClick={() => finishIndividual()}>Kết thúc lượt thi</button>
 
-        <h3>Câu hỏi: {question}</h3>
+        <h3>Câu hỏi: {props.individualStartQuestions?.[currentIndex]?.question}</h3>
+        <h3>Đáp án: {props.individualStartQuestions?.[currentIndex]?.answer}</h3>
         <h1>Câu hỏi khởi động riêng</h1>
         <div>
             <table className="individual-start-questions-table">
@@ -165,11 +151,13 @@ export default function StartHostPage(props) {
         <button onClick={() => startCommon()}>Bắt đầu khởi động chung</button>
         <button onClick={() => previousCommonQuestion()}>Câu trước</button>
         <button onClick={() => nextCommonQuestion()}>Câu tiếp theo</button>
+        <button onClick={() => startAnswerTime()}>5s trả lời</button>
         <button onClick={() => trueCommonAnswer()}>Đúng</button>
         <button onClick={() => falseCommonAnswer()}>Sai</button>
         <button onClick={() => resetCommonAnswer()}>Reset quyền trả lời</button>
         <button onClick={() => finishCommon()}>Kết thúc vòng thi</button>
-        <h3>Câu hỏi: {question}</h3>
+        <h3>Câu hỏi: {props.commonStartQuestions?.[currentIndex]?.question}</h3>
+        <h3>Đáp án: {props.commonStartQuestions?.[currentIndex]?.answer}</h3>
         <h1>Câu hỏi khởi động chung</h1>
         <div>
             <table>

@@ -1,14 +1,14 @@
 import {useEffect, useState} from "react";
-
+import '../../obstacle/ObstaclePlayerPage.css';
 export default function ObstacleItem(props) {
 
     useEffect(() => {
-
+        console.log(props.question);
 
         return () => {
 
         };
-    }, []);
+    }, [props.question]);
 
     const getObstacleCircle = (character, index) => {
         if (props.question.isRight){
@@ -27,6 +27,6 @@ export default function ObstacleItem(props) {
     }
 
     return <div className="obstacle-circle-row">
-        {props.question?.answer?.split("").map((i, index) => getObstacleCircle(i, index))}
+        {props.question?.answer?.replace(/\s/g, "").split("").map((i, index) => getObstacleCircle(i, index))}
     </div>
 }

@@ -104,7 +104,7 @@ export default function Host(props) {
 
     const onUserScoreChange = (e, index) => {
         let users = [...props.users];
-        users[index].score = e.target.value;
+        users[index].score = Number(e.target.value);
         props.setUsers(users);
     }
 
@@ -124,22 +124,26 @@ export default function Host(props) {
                 <button className="sidebar-item" onClick={() => setRound(6)}>Câu hỏi phụ</button>
 
                 <h3>Danh sách thí sinh</h3>
-                <div className="user-container">
+                <div className="host-user-container">
                     <table>
                         <thead>
                         <tr>
+                            <th>STT</th>
                             <th>Họ tên</th>
                             <th>Điểm</th>
+                            <th>Trạng thái</th>
                             <th>Thao tác</th>
                         </tr>
                         </thead>
                         <tbody>
                         {props.users.map((user, index) => (
                             <tr key={index} className={user.isAnswering ? "is-selecting" : ""}>
+                                <td>{user.userIndex}</td>
                                 <td>{user.username}</td>
                                 <td>
                                     <input value={user.score} onChange={(e) => onUserScoreChange(e, index)}/>
                                 </td>
+                                <td>{user.status}</td>
                                 <td>
                                     <button onClick={() => deleteUser(index)}>Xoá</button>
                                 </td>

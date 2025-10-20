@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import UserAnswer from "../common/component/UsersAnswer";
 import {audios} from "../common/component/AudioPreloader";
+import "./AccelerationPlayerPage.css";
 
 export default function AccelerationPlayerPage(props) {
 
@@ -9,6 +10,7 @@ export default function AccelerationPlayerPage(props) {
     const [answer, setAnswer] = useState("");
     const [videoUrl, setVideoUrl] = useState(null);
     const videoRef = useRef(null);
+    const [isAllowAnswer, setIsAllowAnswer] = useState(false);
 
     useEffect(() => {
 
@@ -16,12 +18,14 @@ export default function AccelerationPlayerPage(props) {
             setQuestion(question);
             audios.accelerationShowQuestion.play();
             if (question.video) {
-                let fullVideoUrl = (window.location.hostname === "localhost" ? "http://localhost:8080" : "") + "/uploads/" + question.video;
+                let fullVideoUrl = (window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question.video;
                 loadVideo(fullVideoUrl).then(r => console.log("Load video done!"));
             }
+            setIsAllowAnswer(false);
         });
 
         props.socket.on("acceleration::answer_time", (time) => {
+            setIsAllowAnswer(true);
             switch (time) {
                 case 10:
                     audios.acceleration10S.play();
@@ -69,8 +73,9 @@ export default function AccelerationPlayerPage(props) {
     }
 
     const onAnswerKeyDown = (e) => {
-        if (e.key === 'Enter' && answer.trim()){
+        if (e.key === 'Enter' && answer.trim()) {
             submitAnswer();
+            setAnswer("");
         }
     }
 
@@ -80,40 +85,51 @@ export default function AccelerationPlayerPage(props) {
         setVideoUrl(URL.createObjectURL(blob));
     };
 
+    const getCurrentAnswer = () => {
+        let currentUser = props.users.filter((i) => i.id === props.socket.id)?.[0];
+        console.log(currentUser);
+        if (currentUser) {
+            return <div className="acceleration-current-answer">
+                <h3 className="">Câu trả lời của bạn: {currentUser.answer}</h3>
+                <h3>{currentUser.answerTime}</h3>
+            </div>
+        } else {
+            return <h3></h3>
+        }
+    }
+
     return isShowAnswer
         ? <UserAnswer users={props.users} socket={props.socket}/> :
-        <div>
-            <h1>{props.time}</h1>
-            <h3>{question?.question}</h3>
-            {question?.image ?
-                <img alt="" src={(window.location.hostname === "localhost" ? "http://localhost:8080" : "") + "/uploads/" + question?.image}/> : null}
-            {question?.video ? <video src={videoUrl} preload="auto" width="480" ref={videoRef}/> : null}
-            <input
-                value={answer}
-                onKeyDown={(e) => onAnswerKeyDown(e)}
-                onChange={(e) => setAnswer(e.target.value)}/>
-            <div className="user-container">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Họ tên</th>
-                        <th>Điểm</th>
-                        <th>Câu trả lời</th>
-                        <th>Thời gian</th>
-                    </tr>
-                    </thead>
-                    <tbody>
+        <div className="page start-player-page">
+            <img className="logo" src={"images/logo.png"} alt=""/>
+            <h1 className="page-title">TĂNG TỐC</h1>
+            <div className="acceleration-question-container">
+                <div className="acceleration-question">{question?.question}</div>
+                {question?.video ? <video src={videoUrl} preload="auto" ref={videoRef}/> : null}
+                {question?.image ? <img
+                    src={(window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question.image}/> : null}
+                {getCurrentAnswer()}
+                <input
+                    placeholder="Nhập câu trả lời, Enter để gửi"
+                    value={answer}
+                    onKeyDown={(e) => onAnswerKeyDown(e)}
+                    onChange={(e) => setAnswer(isAllowAnswer ? e.target.value : "")}/>
+            </div>
+
+
+            <div className="acceleration-user-container">
+                <div className="time">{props.time}</div>
+                <div className="user-list">
                     {props.users.map((user, index) => (
-                        <tr key={index} className={user.isAnswering ? "is-selecting" : ""}>
-                            <td>{user.username}</td>
-                            <td>{user.score}</td>
-                            <td>{user.id === props.socket.id ? user.answer : ""}</td>
-                            <td>{user.id === props.socket.id ? user.answerTime : ""}</td>
-                        </tr>
+                        <div key={index}
+                             className={user.isAnswering ? "user-list-item is-selecting" : "user-list-item"}>
+                            <div>{user.username}</div>
+                            <div>{user.score}</div>
+                        </div>
                     ))}
-                    </tbody>
-                </table>
+                </div>
 
             </div>
         </div>
 }
+

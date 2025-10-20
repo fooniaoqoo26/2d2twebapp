@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from "react";
 import {audios} from "../common/component/AudioPreloader";
-// import hopefulStarGif from "../../public/images/hopeful_star.gif";
+import "./FinishPlayerPage.css";
 
 export default function FinishPlayerPage(props) {
 
@@ -45,7 +45,7 @@ export default function FinishPlayerPage(props) {
             props.socket.on("finish::question", (question) => {
                setQuestion(question);
                 if (question.video) {
-                    let fullVideoUrl = (window.location.hostname === "localhost" ? "http://localhost:8080" : "") + "/uploads/" + question.video;
+                    let fullVideoUrl = (window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question.video;
                     loadVideo(fullVideoUrl).then(r => console.log("Load video done!"));
                 }
             });
@@ -57,10 +57,12 @@ export default function FinishPlayerPage(props) {
             })
 
             props.socket.on("finish::answer_time_15s", () => {
+                audios.finish15SThinking.volume = 0.5;
                 audios.finish15SThinking.play();
             });
 
             props.socket.on("finish::answer_time_20s", () => {
+                audios.finish20SThinking.volume = 0.5;
                 audios.finish20SThinking.play();
             });
 
@@ -106,54 +108,81 @@ export default function FinishPlayerPage(props) {
     const answerQuestion = () => {
         props.socket.emit("finish::answer", props.socket.id);
     }
+
+    const getUserListItemClassName = (user) => {
+        let className = "finish-user-list-item";
+        if (user.isAnswering){
+            className += " is-selecting";
+        }
+        if (user.isSelected) {
+            className += " finish-user-list-item-selected";
+        }
+        return className;
+    }
+
     return (
-        <div>
-            {isShowPackage ? <div className="finish-package-container">
-                <div className="finish-package">
-                    {packageQuestion["20"].map((question, index) =>
-                        <input type="checkbox" checked={question}/>
-                    )}
-                </div>
-                <div className="finish-package">
-                    {packageQuestion["30"].map((question, index) =>
-                        <input type="checkbox" checked={question}/>
-                    )}
-                </div>
-            </div> : <div>
-                {isUsingHopefulStar ? <img src="images/hopeful_star.gif" alt="" width="100"/> : null}
-                <h1>{props.time}</h1>
-                <h3>{question?.question}</h3>
-                {question?.image ?
-                    <img width="480" alt=""
-                         src={(window.location.hostname === "localhost" ? "http://localhost:8080" : "") + "/uploads/" + question?.image}/> : null}
-                {question?.video ? <video src={videoUrl} preload="auto" width="480" ref={videoRef}/> : null}
-            </div>}
-
-            {
-                props.users.filter((user) => user.isSelected)?.[0]?.id !== props.socket.id
-                    ? <button onClick={() => answerQuestion()}>Giành quyền trả lời</button>
-                    : null
-            }
-
-            <div className="user-container">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Họ tên</th>
-                        <th>Điểm</th>
-                    </tr>
-                    </thead>
-                    <tbody>
+        <div className="page finish-player-page">
+            <img className="logo" src={"images/logo.png"} alt=""/>
+            <h1 className="page-title">VỀ ĐÍCH</h1>
+            {isUsingHopefulStar ? <img className="hopeful-star" src="images/hopeful_star.gif" alt=""/> : null}
+            <div className="finish-user-container">
+                <div className="finish-user-list">
                     {props.users.map((user, index) => (
-                        <tr key={index} className={user.isAnswering ? "is-selecting" : ""}>
-                            <td>{user.username}</td>
-                            <td>{user.score}</td>
-                        </tr>
+                        <div key={index}
+                             className={getUserListItemClassName(user)}>
+                            <div>{user.username} ({user.score})</div>
+                        </div>
                     ))}
-                    </tbody>
-                </table>
+                </div>
 
             </div>
+
+            <div className="finish-content-container">
+                {isShowPackage ? <div className="finish-package-container">
+                        <div className="finish-package">
+                            <h1>20 ĐIỂM</h1>
+                            <div className="finish-package-list">
+                                {packageQuestion["20"].map((question, index) =>
+                                    <input  type="checkbox" checked={question}/>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="finish-package">
+                            <h1>30 ĐIỂM</h1>
+                            <div className="finish-package-list">
+                                {packageQuestion["30"].map((question, index) =>
+                                    <input type="checkbox" checked={question}/>
+                                )}
+                            </div>
+                        </div>
+
+                    </div> :
+                    <div className={"finish-question-container"}>
+
+                        <div className="finish-question-left-container">
+                            <h3>{question?.question}</h3>
+                            {props.isViewer && question?.image ?
+                                <img
+                                    alt=""
+                                    src={(window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question?.image}/> : null}
+                            {question?.video ? <video src={videoUrl} preload="auto" ref={videoRef}/> : null}
+                            {props.isMC ? <div className="question">question?.answer</div> : null}
+                        </div>
+                        <div className="answer-button-container">
+                            <h1>{props.time}</h1>
+                            {
+                                !props.isViewer && props.users.filter((user) => user.isSelected)?.[0]?.id !== props.socket.id
+                                    ? <button onClick={() => answerQuestion()}>Giành quyền trả lời</button>
+                                    : null
+                            }
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+
         </div>
     );
 }

@@ -4,6 +4,7 @@ export default function ObstacleHostPage(props) {
 
     useEffect(() => {
 
+        console.log(props.obstacleQuestions);
         props.socket.on("obstacle::start", () => {
 
         })
@@ -12,7 +13,7 @@ export default function ObstacleHostPage(props) {
         return () => {
 
         };
-    }, []);
+    }, [props.obstacleQuestions]);
 
     const selectQuestion = (index) => {
         let questions = props.obstacleQuestions.map((question, i) => {
@@ -123,6 +124,10 @@ export default function ObstacleHostPage(props) {
         props.socket.emit("obstacle::reset_answer_obstacle");
     }
 
+    const playAudio = () => {
+        props.socket.emit("obstacle::play_audio");
+    }
+
     return <div>
         <h3>{props.time}</h3>
         <button onClick={() => selectQuestion(0)}>Hàng ngang 1</button>
@@ -131,6 +136,7 @@ export default function ObstacleHostPage(props) {
         <button onClick={() => selectQuestion(3)}>Hàng ngang 4</button>
         <button onClick={() => selectQuestion(4)}>Ô trung tâm</button>
         <h1></h1>
+        <button onClick={() => playAudio()}>Phát audio</button>
         <button onClick={() => startAnswerTime()}>15 giây</button>
         <button onClick={() => checkAnswer()}>Chấm điểm</button>
         <button onClick={() => showAnswers()}>Mở câu trả lời</button>

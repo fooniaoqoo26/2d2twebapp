@@ -92,7 +92,7 @@ const users = new Map();
 io.use((socket, next) => {
     const { username, password } = socket.handshake.auth;
 
-    if (username !== "host" || (username === "host" && password === "1118")) {
+    if (username !== "host" || ((username === "host" || username === "mc") && password === "1118")) {
         return next();
     }
 
@@ -100,27 +100,52 @@ io.use((socket, next) => {
 });
 
 let isAllowAnswer = false;
-let startAnswerTime = 0;
+let startAnswerTime = BigInt(0);
 let answerIndex = 1;
+let currentRound = 1;
+let timeInterval = null;
 
 io.on("connection", (socket) => {
     console.log(`User connected: ${socket.id}`);
 
-    socket.on("join", (username) => {
-        if (username !== "host"){
-            users.set(socket.id, {
-                id: socket.id,
-                username: username,
-                score: 0,
-                isSelected: false,
-                answer: "",
-                answerTime: 0,
-                answerIndex: 0,
-                isAnswering: false,
-                isRight: false,
-            });
+    socket.on("join", (username, currentUserIndex) => {
+        if (username !== "host" && username !== "viewer" && username !== "mc") {
+            let user = Array.from(users.values()).find((user) => user.userIndex === currentUserIndex);
+            console.log(user);
+            console.log(users);
+            if (user){
+                if (user.status === 0){
+                    let newUser = {...user};
+                    newUser.status = 1;
+                    newUser.username = username;
+                    users.set(socket.id, newUser);
+                    users.delete(user.id);
+                } else {
+                    socket.disconnect(true);
+                }
+
+            } else {
+                let avatar = username + ".png";
+                users.set(socket.id, {
+                    id: socket.id,
+                    username: username,
+                    userIndex: currentUserIndex,
+                    score: 0,
+                    isSelected: false,
+                    answer: "",
+                    answerTime: 0,
+                    answerIndex: 0,
+                    isAnswering: false,
+                    isRight: false,
+                    avatar: avatar,
+                    status: 1
+                });
+            }
+
+            io.emit("reconnect_successfully", currentRound);
         }
         io.emit("update_users", Array.from(users.values()));
+
     });
 
     socket.on("get_users", () => {
@@ -130,7 +155,9 @@ io.on("connection", (socket) => {
     })
 
     socket.on("disconnect", () => {
-        users.delete(socket.id);
+        if (users.has(socket.id)) {
+            users.get(socket.id).status = 0;
+        }
         io.emit("update_users", Array.from(users.values()));
         console.log(`User disconnected: ${socket.id}`);
     });
@@ -139,25 +166,24 @@ io.on("connection", (socket) => {
         let x = data;
         io.emit("count", x);
         startAnswerTime = process.hrtime.bigint();
-        const interval = setInterval(() => {
+        timeInterval = setInterval(() => {
             x--;
             io.emit("count", x);
             if (x <= 0) {
                 isAllowAnswer = false;
-                clearInterval(interval);
+                clearInterval(timeInterval);
             }
         }, 1000);
     });
 
     socket.on("round", (data) => {
+        currentRound = data;
         io.emit("round", data);
     });
 
-    socket.on("start::individual::start", () => {
-        io.emit("start::individual::start");
-    });
-
     socket.on("start::individual::turn", (currentId) => {
+        console.log(users);
+        console.log(currentId);
         for (const [id, user] of users) {
             user.isAnswering = id === currentId;
         }
@@ -180,13 +206,25 @@ io.on("connection", (socket) => {
     });
 
     socket.on("start::individual::finish", () => {
+        for (const [id, user] of users) {
+            user.isAnswering = false;
+        }
+        io.emit("update_users", Array.from(users.values()));
         io.emit("start::individual::finish");
     });
 
     socket.on("start::question", (question) => {
-        isAllowAnswer = true;
+        // isAllowAnswer = true;
+        if (timeInterval){
+            io.emit("count", 0);
+            clearInterval(timeInterval);
+        }
         io.emit("start::question", question);
     });
+
+    socket.on("start::show_answer", (answer) => {
+        io.emit("start::show_answer", answer);
+    })
 
     socket.on("start::common::start", () => {
         isAllowAnswer = false;
@@ -235,6 +273,10 @@ io.on("connection", (socket) => {
     })
 
     socket.on("start::common::finish", () => {
+        for (const [id, user] of users) {
+            user.isAnswering = false;
+        }
+        io.emit("update_users", Array.from(users.values()));
         io.emit("start::common::finish");
     });
 
@@ -258,11 +300,15 @@ io.on("connection", (socket) => {
     socket.on("obstacle::answer", (answer) => {
         let answerTime = Number(process.hrtime.bigint() - startAnswerTime) / 1e9;
         if (isAllowAnswer){
-            users.get(socket.id).answerTime = answerTime;
-            users.get(socket.id).answer = answer;
+            users.get(socket.id).answerTime = answerTime.toFixed(3);
+            users.get(socket.id).answer = answer.toUpperCase();
             io.emit("update_users", Array.from(users.values()));
         }
     });
+
+    socket.on("obstacle::play_audio", () => {
+        io.emit("obstacle::play_audio");
+    })
 
     socket.on("obstacle::show_answers", () => {
         for (const [id, user] of users) {
@@ -304,7 +350,7 @@ io.on("connection", (socket) => {
     });
 
     socket.on("obstacle::answer_obstacle", () => {
-        if (!users.get(socket.id).isAnswering){
+        if (users.get(socket.id) && !users.get(socket.id).isAnswering){
             users.get(socket.id).isAnswering = true;
             users.get(socket.id).answerIndex = answerIndex++;
             io.emit("update_users", Array.from(users.values()));
@@ -318,7 +364,9 @@ io.on("connection", (socket) => {
             if (user.isRight){
                 rightUser = user;
             }
-            users.get(user.id).isAnswering = false;
+            if (users.get(user.id)){
+                users.get(user.id).isAnswering = false;
+            }
         });
 
         if (rightUser){
@@ -329,7 +377,7 @@ io.on("connection", (socket) => {
                 }
                 question.isRight = true;
             });
-            users.get(rightUser.id).score = 70 - 10 * answeredQuestions.length;
+            users.get(rightUser.id).score += 70 - 10 * answeredQuestions;
             io.emit("obstacle::right_answer_obstacle");
 
 
@@ -365,8 +413,8 @@ io.on("connection", (socket) => {
     socket.on("acceleration::answer", (answer) => {
         let answerTime = Number(process.hrtime.bigint() - startAnswerTime) / 1e9;
         if (isAllowAnswer){
-            users.get(socket.id).answerTime = answerTime;
-            users.get(socket.id).answer = answer;
+            users.get(socket.id).answerTime = answerTime.toFixed(3);
+            users.get(socket.id).answer = answer.toUpperCase();
             io.emit("update_users", Array.from(users.values()));
         }
     });
@@ -488,6 +536,9 @@ io.on("connection", (socket) => {
             if (!isUsingHopefulStar) {
                 users.get(userAnsweringId).score += questionScore;
                 users.get(userSelectedId).score -= questionScore;
+                if (users.get(userSelectedId).score < 0){
+                    users.get(userSelectedId).score = 0;
+                }
             } else {
                 users.get(userAnsweringId).score += questionScore;
             }
@@ -513,6 +564,9 @@ io.on("connection", (socket) => {
             }
         } else {
             users.get(userAnsweringId).score -= questionScore / 2;
+            if (users.get(userAnsweringId).score < 0){
+                users.get(userAnsweringId).score = 0;
+            }
         }
         io.emit("finish::wrong_answer");
         io.emit("update_users", Array.from(users.values()));
@@ -538,9 +592,15 @@ io.on("connection", (socket) => {
         io.emit("summary");
     });
 
-    socket.on("update_users", (users) => {
-        io.emit("update_users", users);
-    })
+    socket.on("update_users", (updated_users) => {
+        users.clear();
+        updated_users.forEach((user) => {
+            users.set(user.id, user);
+        });
+        io.emit("update_users", Array.from(users.values()));
+    });
+
+
 
 });
 

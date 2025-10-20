@@ -2,6 +2,7 @@ import {useEffect, useState} from "react";
 import ObstacleItem from "../common/component/ObstacleItem";
 import { audios } from "../common/component/AudioPreloader";
 import UserAnswer from "../common/component/UsersAnswer";
+import './ObstaclePlayerPage.css';
 
 export default function ObstaclePlayerPage(props) {
 
@@ -9,6 +10,7 @@ export default function ObstaclePlayerPage(props) {
     const [answer, setAnswer] = useState("");
     const [isShowAnswer, setIsShowAnswer] = useState(false);
     const [isShowQuestion, setIsShowQuestion] = useState(false);
+    const [isAllowAnswer, setIsAllowAnswer] = useState(false);
 
     useEffect(() => {
 
@@ -24,9 +26,11 @@ export default function ObstaclePlayerPage(props) {
                 setIsShowQuestion(true);
                 audios.obstacleShowQuestion.play();
             }
+            setIsAllowAnswer(false);
         });
 
         props.socket.on("obstacle::answer_time", () => {
+            setIsAllowAnswer(true);
             audios.obstacleAnswerTime.play();
         });
 
@@ -62,22 +66,36 @@ export default function ObstaclePlayerPage(props) {
 
         props.socket.on("obstacle::update_obstacle", (data) => {
             setObstacleQuestions(data);
-        })
+        });
 
         return () => {
 
         };
     }, [props.socket]);
 
+    const loadVideo = async (url) => {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        setVideoUrl(URL.createObjectURL(blob));
+    };
+
     const getCurrentQuestion = () => {
         let selectingQuestion = obstacleQuestions?.filter((i) => i.isSelecting === true)?.[0];
         if (selectingQuestion && isShowQuestion){
-            return <h3>{selectingQuestion.question}</h3>
+            return <h2>{selectingQuestion.question}</h2>
+        } else {
+            return <h2></h2>
+        }
+    }
+
+    const getCurrentAnswer = () => {
+        let currentUser = props.users.filter((i) => i.id === props.socket.id)?.[0];
+        if (currentUser) {
+            return <h3>Câu trả lời của bạn: {currentUser.answer}</h3>
         } else {
             return <h3></h3>
         }
     }
-
     const submitAnswer = () => {
         props.socket.emit("obstacle::answer", answer);
     }
@@ -89,59 +107,69 @@ export default function ObstaclePlayerPage(props) {
     const onAnswerKeyDown = (e) => {
         if (e.key === 'Enter' && answer.trim()){
             submitAnswer();
+            setAnswer("");
         }
     }
 
     return isShowAnswer
-        ? <UserAnswer users={props.users} socket={props.socket}/>
-        : <div>
-        <h1>{props.time}</h1>
-            <div className="obstacle-image-container">
-                <img
-                    className="obstacle-image"
-                    src={(window.location.hostname === "localhost" ? "http://localhost:8080" : "") + "/uploads/" + obstacleQuestions?.[5].image}/>
-                {obstacleQuestions?.[0]?.isRight ? null : <h3 className="obstacle-quarter-1">1</h3>}
-                {obstacleQuestions?.[1]?.isRight ? null : <h3 className="obstacle-quarter-2">2</h3>}
-                {obstacleQuestions?.[2]?.isRight ? null : <h3 className="obstacle-quarter-3">3</h3>}
-                {obstacleQuestions?.[3]?.isRight ? null : <h3 className="obstacle-quarter-4">4</h3>}
-                {obstacleQuestions?.[4]?.isRight ? null : <h3 className="obstacle-quarter-center"></h3>}
+        ? <UserAnswer users={props.users} socket={props.socket} round={props.round} isViewer={props.isViewer}/>
+        : <div className="page obstacle-player-page">
+            <img className="logo" src={"images/logo.png"} alt=""/>
+            <h1 className="obstacle-page-title">VƯỢT CHƯỚNG NGẠI VẬT</h1>
+            <div className="row">
+                <div className="obstacle-image-container">
+                    <img
+                        className="obstacle-image"
+                        src={(window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + obstacleQuestions?.[5]?.image}/>
+                    {obstacleQuestions?.[0]?.isRight ? null : <h2 className="obstacle-quarter-1">1</h2>}
+                    {obstacleQuestions?.[1]?.isRight ? null : <h2 className="obstacle-quarter-2">2</h2>}
+                    {obstacleQuestions?.[2]?.isRight ? null : <h2 className="obstacle-quarter-3">3</h2>}
+                    {obstacleQuestions?.[3]?.isRight ? null : <h2 className="obstacle-quarter-4">4</h2>}
+                    {obstacleQuestions?.[4]?.isRight ? null : <h2 className="obstacle-quarter-center"></h2>}
+                </div>
+                <div className="obstacle-circle-row-container">
+                    {obstacleQuestions?.[5]?.isRight
+                        ? <h1>Chướng ngại vật: {obstacleQuestions?.[5]?.answer}</h1>
+                        : <h1>Chướng ngại vật có {obstacleQuestions?.[5]?.answer?.replace(/\s/g, "")?.length} chữ
+                            cái</h1>}
+                    <ObstacleItem question={obstacleQuestions?.[0]}/>
+                    <ObstacleItem question={obstacleQuestions?.[1]}/>
+                    <ObstacleItem question={obstacleQuestions?.[2]}/>
+                    <ObstacleItem question={obstacleQuestions?.[3]}/>
+                </div>
             </div>
-            {obstacleQuestions?.[5]?.isRight
-                ? <h1>Chướng ngại vật: {obstacleQuestions?.[5]?.answer}</h1>
-                : <h1>Chướng ngại vật có {obstacleQuestions?.[5]?.answer?.replace(/\s/g, "")?.length} chữ cái</h1>}
-            <ObstacleItem question={obstacleQuestions?.[0]}/>
-            <ObstacleItem question={obstacleQuestions?.[1]}/>
-        <ObstacleItem question={obstacleQuestions?.[2]}/>
-        <ObstacleItem question={obstacleQuestions?.[3]}/>
-        {getCurrentQuestion()}
-        <input value={answer}
-               onChange={(e) => setAnswer(e.target.value)}
-                onKeyDown={(e) => onAnswerKeyDown(e)}/>
-        <button onClick={() => answerObstacle()}>Trả lời CNV</button>
-        <div className="user-container">
-            <table>
-                <thead>
-                <tr>
-                    <th>Họ tên</th>
-                    <th>Điểm</th>
-                    <th>Câu trả lời</th>
-                    <th>Thời gian</th>
-                    <th>Thứ tự</th>
-                </tr>
-                </thead>
-                <tbody>
-                {props.users.map((user, index) => (
-                    <tr key={index} className={user.isAnswering ? "is-selecting" : ""}>
-                        <td>{user.username}</td>
-                        <td>{user.score}</td>
-                        <td>{user.id === props.socket.id ? user.answer : ""}</td>
-                        <td>{user.id === props.socket.id ? user.answerTime : ""}</td>
-                        <td>{user.isAnswering ? user.answerIndex : ""}</td>
-                    </tr>
-                ))}
-                </tbody>
-            </table>
+            <div className="row">
+                <div className="obstacle-question-container">
+                    {getCurrentQuestion()}
+                    <h1>{props.time}</h1>
+                    {props.isViewer ? null
+                        : <div className="obstacle-answer-container">
+                            {getCurrentAnswer()}
+                            <div className="obstacle-input-container">
+                                {props.isViewer ? null :
+                                    <input value={answer}
+                                           className="answer-input"
+                                           placeholder="Nhập câu trả lời, Enter để gửi"
+                                           onChange={(e) => setAnswer(isAllowAnswer ? e.target.value : "")}
+                                           onKeyDown={(e) => onAnswerKeyDown(e)}/>
+                                }
+                                {props.isViewer ? null : <button onClick={() => answerObstacle()}>Trả lời CNV</button>}
+                            </div>
+                        </div>}
+                </div>
+                <div className="obstacle-user-container">
+                    <div className="obstacle-user-list">
+                        {props.users.map((user, index) => (
+                            <div key={index}
+                                 className={user.isAnswering ? "obstacle-user-list-item is-selecting" : "obstacle-user-list-item"}>
+                                <div>{user.username}</div>
+                                <div>{user.answerIndex !== 0 ? user.answerIndex : null}</div>
+                                <div>{user.score}</div>
+                            </div>
+                        ))}
+                    </div>
 
+                </div>
+            </div>
         </div>
-    </div>
 }

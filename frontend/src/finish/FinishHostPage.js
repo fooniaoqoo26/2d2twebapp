@@ -110,14 +110,20 @@ export default function FinishHostPage(props) {
             <button onClick={() => finishIndividualTurn()}>Kết thúc phần thi</button>
             <div className="finish-package-container">
                 <div className="finish-package">
-                    {packageQuestion["20"].map((question, index) =>
-                        <input type="checkbox" checked={question} onChange={(e) => onPackageChange(e, index, "20")}/>
-                    )}
+                    <div className="finish-package-list">
+                        {packageQuestion["20"].map((question, index) =>
+                            <input type="checkbox" checked={question}
+                                   onChange={(e) => onPackageChange(e, index, "20")}/>
+                        )}
+                    </div>
                 </div>
                 <div className="finish-package">
-                    {packageQuestion["30"].map((question, index) =>
-                        <input type="checkbox" checked={question} onChange={(e) => onPackageChange(e, index, "30")}/>
-                    )}
+                    <div className="finish-package-list">
+                        {packageQuestion["30"].map((question, index) =>
+                            <input type="checkbox" checked={question}
+                                   onChange={(e) => onPackageChange(e, index, "30")}/>
+                        )}
+                    </div>
                 </div>
             </div>
 

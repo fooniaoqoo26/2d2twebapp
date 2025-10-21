@@ -9,6 +9,8 @@ export default function AccelerationPlayerPage(props) {
     const [question, setQuestion] = useState(null);
     const [answer, setAnswer] = useState("");
     const [videoUrl, setVideoUrl] = useState(null);
+    const [imageUrl, setImageUrl] = useState(null);
+    const [answerImageUrl, setAnswerImageUrl] = useState(null);
     const videoRef = useRef(null);
     const [isAllowAnswer, setIsAllowAnswer] = useState(false);
     const [isShowAnswer, setIsShowAnswer] = useState(false);
@@ -20,7 +22,23 @@ export default function AccelerationPlayerPage(props) {
             audios.accelerationShowQuestion.play();
             if (question.video) {
                 let fullVideoUrl = (window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question.video;
+                if (question.video.startsWith("http")) {
+                    fullVideoUrl = "http://" + window.location.hostname + ":8080/api/proxy?url=" + encodeURIComponent(question.video);
+                }
+                console.log(fullVideoUrl);
                 loadVideo(fullVideoUrl).then(r => console.log("Load video done!"));
+            }
+            if (question.image){
+                let fullImageUrl = (window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question.image;
+                if (question.image?.startsWith("http")){
+                    fullImageUrl = "http://" + window.location.hostname + ":8080/api/proxy?url=" + encodeURIComponent(question.image);
+                }
+                setImageUrl(fullImageUrl);
+                let fullAnswerImageUrl = (window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question.answerImage;
+                if (question.answerImage?.startsWith("http")){
+                    fullAnswerImageUrl = "http://" + window.location.hostname + ":8080/api/proxy?url=" + encodeURIComponent(question.answerImage);
+                }
+                setAnswerImageUrl(fullAnswerImageUrl);
             }
             setIsAllowAnswer(false);
         });
@@ -47,13 +65,21 @@ export default function AccelerationPlayerPage(props) {
 
         });
 
-        props.socket.on("acceleration::show_answers", () => {
+        props.socket.on("acceleration::show_users_answers", () => {
             setIsShowUsersAnswer(true);
             audios.accelerationShowAnswer.play();
         });
 
-        props.socket.on("acceleration::hide_answers", () => {
+        props.socket.on("acceleration::hide_users_answers", () => {
             setIsShowUsersAnswer(false);
+        });
+
+        props.socket.on("acceleration::show_answer", () => {
+            setIsShowAnswer(true);
+        });
+
+        props.socket.on("acceleration::hide_answer", () => {
+            setIsShowAnswer(false);
         });
 
         props.socket.on("acceleration::wrong_answer", () => {
@@ -88,7 +114,6 @@ export default function AccelerationPlayerPage(props) {
 
     const getCurrentAnswer = () => {
         let currentUser = props.users.filter((i) => i.id === props.socket.id)?.[0];
-        console.log(currentUser);
         if (currentUser) {
             return <div className="acceleration-current-answer">
                 <h3 className="">Câu trả lời của bạn: {currentUser.answer}</h3>
@@ -108,9 +133,9 @@ export default function AccelerationPlayerPage(props) {
                 <div className="acceleration-question">{question?.question}</div>
                 {!isShowAnswer && question?.video ? <video src={videoUrl} preload="auto" ref={videoRef}/> : null}
                 {!isShowAnswer && question?.image ? <img
-                    src={(window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question.image}/> : null}
+                    src={imageUrl}/> : null}
                 {isShowAnswer && question?.answerImage ? <img
-                    src={(window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question.answerImage}/> : null}
+                    src={answerImageUrl}/> : null}
                 {getCurrentAnswer()}
                 <input
                     placeholder="Nhập câu trả lời, Enter để gửi"

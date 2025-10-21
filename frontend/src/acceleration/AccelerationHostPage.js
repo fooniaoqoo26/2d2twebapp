@@ -32,16 +32,24 @@ export default function AccelerationHostPage(props) {
         props.socket.emit("start_count", (currentIndex + 1) * 10);
     }
 
-    const showAnswers = () => {
-        props.socket.emit("acceleration::show_answers");
+    const showUsersAnswers = () => {
+        props.socket.emit("acceleration::show_users_answers");
     }
 
     const checkAnswer = () => {
         props.socket.emit("acceleration::check_answer", props.users);
     }
 
-    const hideAnswers = () => {
-        props.socket.emit("acceleration::hide_answers");
+    const hideUsersAnswers = () => {
+        props.socket.emit("acceleration::hide_users_answers");
+    }
+
+    const showAnswer = () => {
+        props.socket.emit("acceleration::show_answer");
+    }
+
+    const hideAnswer = () => {
+        props.socket.emit("acceleration::hide_answer");
     }
 
     const finishAcceleration = () => {
@@ -59,8 +67,10 @@ export default function AccelerationHostPage(props) {
         <button onClick={() => nextQuestion()}>Câu tiếp theo</button>
         <button onClick={() => startAnswerTime()}>Thời gian</button>
         <button onClick={() => checkAnswer()}>Chấm điểm</button>
-        <button onClick={() => showAnswers()}>Mở câu trả lời</button>
-        <button onClick={() => hideAnswers()}>Đóng câu trả lời</button>
+        <button onClick={() => showUsersAnswers()}>Mở câu trả lời thí sinh</button>
+        <button onClick={() => hideUsersAnswers()}>Đóng câu trả lời thí sinh</button>
+        <button onClick={() => showAnswer()}>Hiển thị đáp án</button>
+        <button onClick={() => hideAnswer()}>Ẩn đáp án</button>
         <button onClick={() => finishAcceleration()}>Kết thúc lượt thi</button>
 
         <h3>Danh sách thí sinh</h3>

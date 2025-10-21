@@ -4,6 +4,7 @@ const { Server } = require("socket.io");
 const cors = require("cors");
 const multer = require("multer");
 const xlsx = require("xlsx");
+const fetch = require("node-fetch");
 
 const app = express();
 
@@ -76,6 +77,34 @@ app.post("/api/upload", excelUpload.single("file"), (req, res) => {
     } catch (error) {
         console.log(error);
         res.status(500).json({ error: "Error processing file!" });
+    }
+});
+
+app.get("/api/proxy", async (req, res) => {
+    try {
+        const targetUrl = decodeURIComponent(req.query.url);
+        if (!targetUrl) {
+            return res.status(400).send("Missing url parameter");
+        }
+
+        // Dùng fetch gốc của Node.js
+        const response = await fetch(targetUrl);
+
+        if (!response.ok) {
+            return res.status(response.status).send(`Fetch failed: ${response.statusText}`);
+        }
+
+        // Lấy Content-Type thật
+        const contentType = response.headers.get("content-type") || "application/octet-stream";
+        res.setHeader("Content-Type", contentType);
+        res.setHeader("Access-Control-Allow-Origin", "*");
+
+        // Stream dữ liệu trực tiếp về frontend
+        const arrayBuffer = await response.arrayBuffer();
+        res.send(Buffer.from(arrayBuffer));
+    } catch (error) {
+        console.error("Proxy error:", error);
+        res.status(500).send("Internal proxy error");
     }
 });
 
@@ -419,7 +448,7 @@ io.on("connection", (socket) => {
         }
     });
 
-    socket.on("acceleration::show_answers", () => {
+    socket.on("acceleration::show_users_answers", () => {
         for (const [id, user] of users) {
             user.isRight = true;
         }
@@ -432,7 +461,15 @@ io.on("connection", (socket) => {
         });
 
         io.emit("update_users", sortedUsers);
-        io.emit("acceleration::show_answers");
+        io.emit("acceleration::show_users_answers");
+    });
+
+    socket.on("acceleration::show_answer", () => {
+        io.emit("acceleration::show_answer");
+    });
+
+    socket.on("acceleration::hide_answer", () => {
+        io.emit("acceleration::hide_answer");
     });
 
     socket.on("acceleration::check_answer", (checked_users) => {
@@ -465,9 +502,9 @@ io.on("connection", (socket) => {
         }
     });
 
-    socket.on("acceleration::hide_answers", () => {
+    socket.on("acceleration::hide_users_answers", () => {
         io.emit("update_users", Array.from(users.values()));
-        io.emit("acceleration::hide_answers");
+        io.emit("acceleration::hide_users_answers");
     });
 
     socket.on("finish::individual_start", (currentId) => {

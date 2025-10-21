@@ -20,9 +20,17 @@ export default function ObstaclePlayerPage(props) {
             setObstacleQuestions(question);
         })
 
-        props.socket.on("obstacle::question", (questions) => {
+        props.socket.on("obstacle::question", async (questions) => {
             setObstacleQuestions(questions);
             setIsShowQuestion(false);
+            let selectingQuestion = questions?.filter((i) => i.isSelecting === true)?.[0];
+            if (selectingQuestion?.audio){
+                let fullAudioUrl = (window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + selectingQuestion.audio;
+                if (selectingQuestion.audio.startsWith("http")){
+                    fullAudioUrl = "http://" + window.location.hostname + ":8080/api/proxy?url=" + encodeURIComponent(selectingQuestion.audio);
+                }
+                setAudioUrl(fullAudioUrl);
+            }
             audios.obstacleChooseQuestion.play();
             audios.obstacleChooseQuestion.onended = () => {
                 setIsShowQuestion(true);
@@ -32,6 +40,7 @@ export default function ObstaclePlayerPage(props) {
         });
 
         props.socket.on("obstacle::play_audio", () => {
+            console.log(audioUrl);
             if (audioRef?.current) {
                 audioRef?.current?.play();
             }
@@ -84,10 +93,8 @@ export default function ObstaclePlayerPage(props) {
     const getCurrentQuestion = () => {
         let selectingQuestion = obstacleQuestions?.filter((i) => i.isSelecting === true)?.[0];
         if (selectingQuestion && isShowQuestion){
-            let fullAudioUrl = selectingQuestion?.audio.startsWith("http") ? selectingQuestion.audio : (window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + selectingQuestion.audio;
             return <div>
                 <h2>{selectingQuestion.question}</h2>
-                <audio src={fullAudioUrl} preload="auto" ref={audioRef}/>
             </div>
         } else {
             return <h2></h2>
@@ -147,6 +154,7 @@ export default function ObstaclePlayerPage(props) {
             <div className="row">
                 <div className="obstacle-question-container">
                     {getCurrentQuestion()}
+                    <audio src={audioUrl} preload="auto" ref={audioRef}/>
                     <h1>{props.time}</h1>
                     {props.isViewer ? null
                         : <div className="obstacle-answer-container">

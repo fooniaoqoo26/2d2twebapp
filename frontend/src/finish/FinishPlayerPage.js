@@ -46,6 +46,9 @@ export default function FinishPlayerPage(props) {
                setQuestion(question);
                 if (question.video) {
                     let fullVideoUrl = (window.location.hostname === "localhost" || window.location.hostname.startsWith("1") ? "http://" + window.location.hostname + ":8080" : "") + "/uploads/" + question.video;
+                    if (question.video.startsWith("http")) {
+                        fullVideoUrl = "http://" + window.location.hostname + ":8080/api/proxy?url=" + encodeURIComponent(question.video);
+                    }
                     loadVideo(fullVideoUrl).then(r => console.log("Load video done!"));
                 }
             });

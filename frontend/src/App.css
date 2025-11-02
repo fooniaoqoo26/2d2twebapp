@@ -235,3 +235,18 @@ button:hover{
   right: 20px;
   top: 20px;
 }
+
+.host-user-container{
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.host-user-container th, td{
+  word-wrap: break-word;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.host-user-container input{
+  width: 30px;
+}

@@ -132,6 +132,7 @@ export default function Host(props) {
                             <th>Họ tên</th>
                             <th>Điểm</th>
                             <th>Trạng thái</th>
+                            <th>ID</th>
                             <th>Thao tác</th>
                         </tr>
                         </thead>
@@ -144,6 +145,7 @@ export default function Host(props) {
                                     <input value={user.score} onChange={(e) => onUserScoreChange(e, index)}/>
                                 </td>
                                 <td>{user.status}</td>
+                                <td>{user.id}</td>
                                 <td>
                                     <button onClick={() => deleteUser(index)}>Xoá</button>
                                 </td>

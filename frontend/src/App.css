@@ -227,3 +227,11 @@ button:hover{
 .user-answer-obstacle-button:hover{
   background-color: #eab800;
 }
+
+.user-id{
+  color: white;
+  font-weight: bold;
+  position: absolute;
+  right: 20px;
+  top: 20px;
+}

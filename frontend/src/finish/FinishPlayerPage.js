@@ -125,6 +125,7 @@ export default function FinishPlayerPage(props) {
 
     return (
         <div className="page finish-player-page">
+            <div className="user-id">ID: {props.socket.id}</div>
             <img className="logo" src={"images/logo.png"} alt=""/>
             <h1 className="page-title">VỀ ĐÍCH</h1>
             {isUsingHopefulStar ? <img className="hopeful-star" src="images/hopeful_star.gif" alt=""/> : null}
@@ -146,7 +147,7 @@ export default function FinishPlayerPage(props) {
                             <h1>20 ĐIỂM</h1>
                             <div className="finish-package-list">
                                 {packageQuestion["20"].map((question, index) =>
-                                    <input  type="checkbox" checked={question}/>
+                                    <input type="checkbox" checked={question}/>
                                 )}
                             </div>
                         </div>

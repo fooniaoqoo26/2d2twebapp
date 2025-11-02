@@ -127,6 +127,7 @@ export default function ObstaclePlayerPage(props) {
     return isShowAnswer
         ? <UserAnswer users={props.users} socket={props.socket} round={props.round} isViewer={props.isViewer}/>
         : <div className="page obstacle-player-page">
+            <div className="user-id">ID: {props.socket.id}</div>
             <img className="logo" src={"images/logo.png"} alt=""/>
             <h1 className="obstacle-page-title">VƯỢT CHƯỚNG NGẠI VẬT</h1>
             <div className="row">

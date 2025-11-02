@@ -14,6 +14,7 @@ export default function SummaryPlayerPage(props) {
 
     return (
         <div className="page">
+            <div className="user-id">ID: {props.socket.id}</div>
             <img className="logo" src={"images/logo.png"} alt=""/>
             <div className="summary-user-container">
                 {props.users.map((user, index) => (

@@ -127,6 +127,7 @@ export default function AccelerationPlayerPage(props) {
     return isShowUsersAnswer
         ? <UserAnswer users={props.users} socket={props.socket}/> :
         <div className="page start-player-page">
+            <div className="user-id">ID: {props.socket.id}</div>
             <img className="logo" src={"images/logo.png"} alt=""/>
             <h1 className="page-title">TĂNG TỐC</h1>
             <div className="acceleration-question-container">

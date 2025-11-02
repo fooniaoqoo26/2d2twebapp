@@ -26,7 +26,9 @@ export default function UserAnswer(props) {
 
     return (
         <div className="page user-answer-page">
-            {props.isViewer || props.round !== 3 ? null : <button className="user-answer-obstacle-button" onClick={() => answerObstacle()}>Trả lời CNV</button>}
+            <div className="user-id">ID: {props.socket.id}</div>
+            {props.isViewer || props.round !== 3 ? null :
+                <button className="user-answer-obstacle-button" onClick={() => answerObstacle()}>Trả lời CNV</button>}
             <img className="logo" src={"images/logo.png"} alt=""/>
             <div className="user-answer-list">
                 {props.users.map((user, i) => {

@@ -75,6 +75,7 @@ export default function StartPlayerPage(props) {
     }
 
     return <div className="page start-player-page">
+        <div className="user-id">ID: {props.socket.id}</div>
         <img className="logo" src={"images/logo.png"} alt=""/>
         <h1 className="page-title">KHỞI ĐỘNG</h1>
         <div className="question-container">
@@ -82,7 +83,8 @@ export default function StartPlayerPage(props) {
             {question?.image ? <img
                 src={(window.location.hostname === "localhost" ? "http://localhost:8080" : "") + "/uploads/" + question.image}/> : null}
             {props.isMC ? <div className="question">{questionAnswer}</div> : null}
-            {isShowAnswerButton && !props.isViewer ? <button className="start-answer-button" onClick={() => answer()}>Trả lời</button> : null}
+            {isShowAnswerButton && !props.isViewer ?
+                <button className="start-answer-button" onClick={() => answer()}>Trả lời</button> : null}
         </div>
 
 

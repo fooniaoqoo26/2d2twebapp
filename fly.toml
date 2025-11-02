@@ -1,38 +1,41 @@
-app = "2d2t-test"
-primary_region = "sin"
+# fly.toml app configuration file generated for 2d2t-test on 2025-11-02T14:34:17+07:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = '2d2t-test'
+primary_region = 'sin'
 
 [build]
-  # Dockerfile sẽ tự build frontend + backend
 
 [env]
-  NODE_ENV = "production"
-  PORT = "8080"
-  REACT_APP_API_URL = "/api"   # frontend fetch relative path
+  NODE_ENV = 'production'
+  PORT = '8080'
+  REACT_APP_API_URL = '/api'
 
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = false
+  auto_stop_machines = 'off'
   auto_start_machines = true
   min_machines_running = 0
-  processes = ["app"]
+  processes = ['app']
+
+[[services]]
+  protocol = ''
+  internal_port = 0
+
+  [[services.ports]]
+    port = 80
+    handlers = ['http']
+
+  [[services.ports]]
+    port = 443
+    handlers = ['tls', 'http']
+
+  [[services.tcp_checks]]
+    interval = '10s'
+    timeout = '2s'
 
 [[vm]]
-  memory = "512mb"
-  cpu_kind = "shared"
-  cpus = 1
-
-# Mở port cho frontend + socket.io
-[[services.ports]]
-  port = 80
-  handlers = ["http"]
-
-[[services.ports]]
-  port = 443
-  handlers = ["tls", "http"]
-
-# Health check
-[[services.tcp_checks]]
-  interval = 10000
-  timeout = 2000
-  restart_limit = 6
+  size = 'performance-2x'
